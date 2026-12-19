@@ -154,7 +154,7 @@ document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
   ["verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.view));
   if(b.dataset.view==="library")loadLib(); if(b.dataset.view==="laws")loadLaws(); if(b.dataset.view==="updates")loadUpd();
 });
-async function api(url,opt){const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j}
+async function api(url,opt={}){opt.headers={...(opt.headers||{}),"X-Justifi":"1"};const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j}
 
 $("#loadSample").onclick=async()=>{$("#answer").value=(await api("/api/sample")).answer};
 

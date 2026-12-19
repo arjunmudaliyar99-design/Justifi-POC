@@ -12,10 +12,24 @@ from .library import pdf_to_text
 
 HEADERS = {"User-Agent": "Mozilla/5.0 (compatible; LegalResearchPOC/0.1)"}
 
+# Only public court / judgment sources. Blocks fetches to internal or arbitrary hosts (SSRF).
+ALLOWED_HOSTS = ("indiankanoon.org", "sci.gov.in", "ecourts.gov.in", "nic.in", "gov.in", "indiacode.nic.in", "egazette.gov.in")
+
+
+def _check_url(url: str) -> None:
+    from urllib.parse import urlparse
+    u = urlparse(url)
+    host = (u.hostname or "").lower()
+    if u.scheme != "https" and not (u.scheme == "http" and host.endswith("gov.in")):
+        raise ValueError("Use an https:// link.")
+    if not any(host == h or host.endswith("." + h) for h in ALLOWED_HOSTS):
+        raise ValueError("Only court and judgment sites can be imported (Indian Kanoon, sci.gov.in, *.gov.in, *.nic.in).")
+
 
 def fetch(url: str) -> dict:
     if not re.match(r"^https?://", url):
         raise ValueError("Enter a full link starting with http:// or https://")
+    _check_url(url)
     r = _polite_get(url)
     ctype = r.headers.get("content-type", "")
 
@@ -54,12 +68,19 @@ _last = [0.0]
 
 def _polite_get(url: str, **kw) -> httpx.Response:
     """At most one request every 4 seconds; on 429, wait and retry up to twice."""
+    _check_url(url)
     for attempt in range(3):
         wait = 4 - (time.time() - _last[0])
         if wait > 0:
             time.sleep(wait)
         _last[0] = time.time()
-        r = httpx.get(url, headers=HEADERS, timeout=30, follow_redirects=True, **kw)
+        r = httpx.get(url, headers=HEADERS, timeout=30, follow_redirects=False, **kw)
+        hops = 0
+        while r.is_redirect and hops < 5:
+            nxt = str(r.next_request.url)
+            _check_url(nxt)
+            r = httpx.get(nxt, headers=HEADERS, timeout=30, follow_redirects=False)
+            hops += 1
         if r.status_code == 429 and attempt < 2:
             time.sleep(int(r.headers.get("retry-after", 0) or 0) or 45)
             continue

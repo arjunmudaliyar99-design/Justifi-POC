@@ -14,6 +14,16 @@ from . import engine, library, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 app = FastAPI(title="Justifi Verify")
+@app.middleware("http")
+async def same_origin_only(request, call_next):
+    """CSRF guard: changes must come from this app's own page (custom header forces a CORS preflight,
+    which we never allow), so another website can't add or delete library entries."""
+    from fastapi.responses import JSONResponse
+    if request.method in ("POST", "PUT", "DELETE") and request.headers.get("x-justifi") != "1":
+        return JSONResponse({"detail": "Request blocked: must come from the Justifi Verify page."}, status_code=403)
+    return await call_next(request)
+
+
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
 
