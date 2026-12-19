@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Justifi Verify</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314213d'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23b8893b' font-family='serif'>§</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1c1f26;--muted:#6b7080;--line:#e4e2db;--navy:#14213d;--gold:#b8893b;
+--ok:#1f7a4d;--okbg:#e6f4ec;--bad:#b42318;--badbg:#fdecea;--warn:#a15c07;--warnbg:#fdf3e2;--unv:#5b3fb5;--unvbg:#efeafb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--navy);color:#cfd5e3;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:"Source Serif 4",serif;font-size:22px;color:#fff;padding:0 10px 4px}.brand b{color:var(--gold)}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a93a8;padding:0 10px 22px}
+.nav{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;font-weight:500;display:flex;gap:10px;align-items:center}
+.nav:hover{background:#1f2e52}.nav.active{background:#24365f;color:#fff}
+.foot{margin-top:auto;font-size:11px;color:#8a93a8;padding:10px;line-height:1.5}
+main{padding:28px 36px;max-width:1400px}
+h1{font-family:"Source Serif 4",serif;font-weight:600;font-size:26px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:#fcfcfa;color:var(--ink)}
+textarea{min-height:420px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus{outline:2px solid #c9d3ea;border-color:#9fb0d6}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600}
+.btn:hover{background:#24365f}.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.empty{color:var(--muted);text-align:center;padding:70px 20px;line-height:1.6}
+.score{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px}
+.ring span{background:#fff;width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
+.verdict{font-size:17px;font-weight:600}.meta{color:var(--muted);font-size:12px;margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.ok{background:var(--okbg);color:var(--ok)}.outdated{background:var(--badbg);color:var(--bad)}
+.unverified{background:var(--unvbg);color:var(--unv)}.warning{background:var(--warnbg);color:var(--warn)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 14px}
+.tab{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.tab.active{color:var(--navy);border-color:var(--gold)}
+.f{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.f.ok{border-left-color:var(--ok);background:#fff}.f.outdated{border-left-color:var(--bad);background:#fff}
+.f.unverified{border-left-color:var(--unv);background:#fff}.f.warning{border-left-color:var(--warn);background:#fff}
+.f .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.f .ref{font-weight:600;word-break:break-word}.f .kind{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.f .d{color:#444a57;margin-top:6px;line-height:1.5}.confirm{font-size:11px;color:var(--warn);font-weight:600;margin-left:6px}
+.doc{font-family:"Source Serif 4",serif;font-size:15.5px;line-height:1.65}
+.doc h3{font-family:Inter;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin:18px 0 6px}
+.doc .lead{font-size:17px;border-left:3px solid var(--gold);padding-left:14px}
+.doc ul{padding-left:20px;margin:6px 0}.badge{font-family:Inter;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.spin{width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.steps{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:10px}.steps .on{color:var(--navy);font-weight:600}
+.err{background:var(--badbg);color:var(--bad);padding:10px 12px;border-radius:8px;margin-top:10px}
+.hidden{display:none}.small{font-size:12px;color:var(--muted)}
+.issue{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.issue .hd{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.issue .nm{font-weight:600}.issue .nm span{color:var(--gold);margin-right:8px}
+.res{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.res a{color:var(--navy);font-weight:500;text-decoration:none}.res a:hover{text-decoration:underline}
+.newb{background:var(--gold);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-right:6px}
+.itag{font-size:11px;font-weight:600;background:#eef1f8;color:var(--navy);padding:2px 8px;border-radius:999px;margin-right:6px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+  <div class="brand">Justifi <b>Verify</b></div>
+  <div class="tag">Citation &amp; freshness check</div>
+  <button class="nav active" data-view="verify">✓&nbsp; Verify an answer</button>
+  <button class="nav" data-view="library">▤&nbsp; Source library</button>
+  <button class="nav" data-view="updates">↻&nbsp; Latest updates</button>
+  <button class="nav" data-view="laws">§&nbsp; Law changes</button>
+  <div class="foot">Proof of concept. Every result needs advocate review before publication. Not legal advice.</div>
+</aside>
+
+<main>
+<!-- VERIFY -->
+<section id="v-verify">
+  <h1>Verify a research answer</h1>
+  <p class="sub">Paste an AI-generated answer. We check every section, case and quote against the law-change table and your source library, then produce a clean version.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>AI answer</h2>
+      <textarea id="answer" placeholder="Paste the research answer here…"></textarea>
+      <div class="row">
+        <button class="btn" id="run">Run check</button>
+        <button class="btn ghost" id="loadSample">Load sample</button>
+      </div>
+      <div class="steps hidden" id="steps"><span id="s1">1 · Reading citations</span><span id="s2">2 · Checking sources</span><span id="s3">3 · Writing clean answer</span></div>
+      <div id="err"></div>
+    </div>
+    <div class="card" id="result"><div class="empty">Results appear here.<br><span class="small">Tip: add the judgments you cite to the Source library so quotes can be matched paragraph by paragraph.</span></div></div>
+  </div>
+</section>
+
+<!-- LIBRARY -->
+<section id="v-library" class="hidden">
+  <h1>Source library</h1>
+  <p class="sub">Judgments the checker trusts. Quotes are matched against these texts, paragraph by paragraph.</p>
+  <div class="grid">
+    <div>
+      <div class="card">
+        <h2>Import from a link</h2>
+        <input id="url" placeholder="https://indiankanoon.org/doc/…  or a judgment PDF link">
+        <div class="row"><input id="urlCite" placeholder="Citation, e.g. (2014) 8 SCC 273" style="flex:1"><button class="btn" id="fetchUrl">Fetch</button></div>
+        <p class="small">Fetches one public page when you click. Pages behind a captcha or login won't import. Bulk ingestion should use a licensed API.</p>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <h2>Or upload / paste</h2>
+        <div class="form">
+          <input id="t" class="full" placeholder="Case name, e.g. Arnesh Kumar v. State of Bihar">
+          <input id="c" placeholder="Court"><input id="y" placeholder="Year">
+          <input id="ci" class="full" placeholder="Citation">
+          <input id="file" class="full" type="file" accept=".pdf,.txt">
+          <textarea id="txt" class="full" style="min-height:140px" placeholder="…or paste the judgment text"></textarea>
+        </div>
+        <div class="row"><button class="btn" id="addDoc">Add to library</button></div>
+      </div>
+      <div id="libErr"></div>
+    </div>
+    <div class="card"><h2>In the library</h2><div id="libList"></div></div>
+  </div>
+</section>
+
+<!-- UPDATES -->
+<section id="v-updates" class="hidden">
+  <h1>Latest updates</h1>
+  <p class="sub">Newest judgments from all courts for each of the 11 issues. Check an issue to fetch what's new since your last check; import anything relevant into the library.</p>
+  <div id="updList"></div>
+  <p class="small">Source: Indian Kanoon search, one request at a time. Courts upload late, so this is never real-time: always read "last checked". Production should use a licensed API.</p>
+</section>
+
+<!-- LAWS -->
+<section id="v-laws" class="hidden">
+  <h1>Law changes we track</h1>
+  <p class="sub">Old sections, what replaced them and from when. Answers citing an old section for later facts are flagged.</p>
+  <div class="card"><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
+</section>
+</main>
+</div>
+
+<script>
+const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
+  document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===b));
+  ["verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.view));
+  if(b.dataset.view==="library")loadLib(); if(b.dataset.view==="laws")loadLaws(); if(b.dataset.view==="updates")loadUpd();
+});
+async function api(url,opt){const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j}
+
+$("#loadSample").onclick=async()=>{$("#answer").value=(await api("/api/sample")).answer};
+
+let timer;
+$("#run").onclick=async()=>{
+  const answer=$("#answer").value; $("#err").innerHTML="";
+  const btn=$("#run"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Checking…';
+  $("#steps").classList.remove("hidden"); let i=1; const mark=()=>["s1","s2","s3"].forEach((s,k)=>$("#"+s).classList.toggle("on",k<i));
+  mark(); timer=setInterval(()=>{if(i<3){i++;mark()}},4000);
+  try{render(await api("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answer})}))}
+  catch(e){$("#err").innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  finally{clearInterval(timer);btn.disabled=false;btn.textContent="Run check";$("#steps").classList.add("hidden")}
+};
+
+let last;
+function render(r){
+  last=r; const c=r.counts, col=r.score>=85?"var(--ok)":r.score>=60?"var(--warn)":"var(--bad)";
+  $("#result").innerHTML=`
+   <div class="score"><div class="ring" style="background:conic-gradient(${col} ${r.score*3.6}deg,#eee 0)"><span>${r.score}</span></div>
+    <div><div class="verdict">${esc(r.verdict)}</div><div class="meta">${esc(r.question)}</div>
+    <div class="chips"><span class="chip ok">${c.ok} verified</span><span class="chip outdated">${c.outdated} wrong / outdated</span>
+    <span class="chip unverified">${c.unverified} unverified</span><span class="chip warning">${c.warning} warnings</span></div></div></div>
+   <div class="tabs"><button class="tab active" data-t="clean">Clean answer</button><button class="tab" data-t="find">Findings (${r.findings.length})</button></div>
+   <div id="pane"></div><p class="small" style="margin-top:14px">Model: ${esc(r.model)} · Checked ${new Date().toLocaleString("en-IN")}</p>`;
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));pane(t.dataset.t)});
+  pane("clean");
+}
+function pane(t){
+  const r=last;
+  if(t==="find"){ $("#pane").innerHTML=r.findings.map(f=>`<div class="f ${f.status}"><div class="top"><span class="ref">${esc(f.ref)}</span><span class="kind">${esc(f.kind)}</span></div>
+    <div><span class="chip ${f.status}">${esc(f.label)}</span>${f.confirm?'<span class="confirm">Needs confirmation</span>':""}</div><div class="d">${esc(f.detail)}${f.link?` <a href="${esc(f.link)}" target="_blank" rel="noopener">Open source ↗</a>`:""}</div></div>`).join("")||'<div class="empty">Nothing to check.</div>'; return;}
+  const a=r.clean;
+  $("#pane").innerHTML=`<div class="doc"><h3>Short answer</h3><p class="lead">${esc(a.short_answer)}</p>
+   <h3>Governing law</h3><ul>${a.governing_law.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <h3>Authorities</h3><ul>${a.authorities.map(x=>`<li><b>${esc(x.name)}</b><span class="badge ${x.status==="verified"?"ok":"unverified"}">${esc(x.status)}</span><br>${esc(x.point)}</li>`).join("")||"<li>None verified.</li>"}</ul>
+   <h3>Application to the facts</h3><p>${esc(a.application)}</p>
+   ${a.caveats.length?`<h3>Open points before publishing</h3><ul>${a.caveats.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+   <div class="row"><button class="btn ghost" id="copy">Copy clean answer</button></div>`;
+  $("#copy").onclick=()=>{navigator.clipboard.writeText($("#pane .doc").innerText);$("#copy").textContent="Copied"};
+}
+
+async function loadLib(){
+  const l=await api("/api/library");
+  $("#libList").innerHTML=l.length?`<table><thead><tr><th>Case</th><th>Paras</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${d.issue?`<span class="itag">Issue ${d.issue}</span>`:""}<b>${esc(d.title)}</b><div class="small">${esc([d.court,d.year,d.citation].filter(Boolean).join(" · "))}</div></td><td>${d.paragraph_count}</td><td><button class="btn ghost" onclick="del('${d.id}')">Remove</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No judgments yet. Import one with a link.</div>';
+}
+async function del(id){await api("/api/library/"+id,{method:"DELETE"});loadLib()}
+$("#fetchUrl").onclick=async()=>{
+  const b=$("#fetchUrl");b.disabled=true;b.innerHTML='<span class="spin"></span>Fetching';$("#libErr").innerHTML="";
+  try{await api("/api/library/url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:$("#url").value,citation:$("#urlCite").value})});$("#url").value="";$("#urlCite").value="";loadLib()}
+  catch(e){$("#libErr").innerHTML=`<div class="err">${esc(e.message)}</div>`} finally{b.disabled=false;b.textContent="Fetch"}
+};
+$("#addDoc").onclick=async()=>{
+  const fd=new FormData();fd.append("title",$("#t").value);fd.append("court",$("#c").value);fd.append("year",$("#y").value);fd.append("citation",$("#ci").value);fd.append("text",$("#txt").value);
+  if($("#file").files[0])fd.append("file",$("#file").files[0]); $("#libErr").innerHTML="";
+  try{await api("/api/library",{method:"POST",body:fd});["#t","#c","#y","#ci","#txt","#file"].forEach(s=>$(s).value="");loadLib()}
+  catch(e){$("#libErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}
+};
+let UPD=[];
+async function loadUpd(){UPD=await api("/api/updates");drawUpd()}
+function drawUpd(){
+  $("#updList").innerHTML=UPD.map(i=>`<div class="issue" id="iss${i.id}"><div class="hd"><div><div class="nm"><span>#${i.id}</span>${esc(i.title)}</div>
+   <div class="small">${i.in_library} judgment(s) in library · ${i.last_checked?"Last checked "+new Date(i.last_checked).toLocaleString("en-IN"):"Never checked"}</div></div>
+   <button class="btn ghost" onclick="chk(${i.id},this)">Check now</button></div>
+   <div class="err-slot"></div>
+   ${i.results.map(r=>`<div class="res"><div>${r.new?'<span class="newb">NEW</span>':""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="small">${esc(r.source)}</div></div>
+     ${r.imported?'<span class="chip ok">In library</span>':`<button class="btn ghost" onclick="imp(${i.id},'${esc(r.url)}',this)">Import</button>`}</div>`).join("")}</div>`).join("");
+}
+async function chk(id,b){b.disabled=true;b.innerHTML='<span class="spin" style="border-color:var(--navy);border-top-color:transparent"></span>Checking';
+  try{const r=await api("/api/updates/"+id,{method:"POST"});UPD=UPD.map(x=>x.id===id?r:x);drawUpd()}
+  catch(e){document.querySelector("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(e.message)}</div>`;b.disabled=false;b.textContent="Check now"}}
+async function imp(id,url,b){b.disabled=true;b.textContent="Importing…";
+  try{await api("/api/library/url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,issue:id})});b.outerHTML='<span class="chip ok">In library</span>'}
+  catch(e){b.disabled=false;b.textContent="Import";document.querySelector("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+async function loadLaws(){
+  $("#lawRows").innerHTML=(await api("/api/laws")).map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?'<span class="confirm">confirm</span>':""}</td><td>${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>
