@@ -25,6 +25,13 @@ Python 3.11+. Get a key at console.anthropic.com → API keys. **Never commit `.
 ```
 Open http://127.0.0.1:8000 → **Load sample** → **Run check**.
 
+## Test
+```powershell
+.venv\Scripts\python -m pytest -q              # offline, no key
+.venv\Scripts\python -m scripts.live_check     # live, uses the API
+```
+Full handover, troubleshooting and how to extend: **HANDOVER.md**.
+
 Model and effort live in `.env` (`JUSTIFI_MODEL`, default `claude-haiku-5-5`; `JUSTIFI_EFFORT`, default `high`).
 
 ## Code map

@@ -9,12 +9,14 @@ verification layer on top of Justifi's RAG output.** It takes an AI research ans
 - a trust score and verdict,
 - a clean rewritten answer that uses only checked material.
 
-Setup and run: see `README.md`. Takes about 5 minutes.
+Setup and run: see `README.md` (Windows) or §11 (Mac/Linux). Takes about 5 minutes.
+Fresh-clone test on 19 Dec: clone → install → run worked first time with only the README.
 
 ## 2. Status
 | Area | State |
 |---|---|
 | Verify pipeline (extract → check → rewrite) | Working, tested live |
+| Automated tests | 24 offline tests (`pytest`) + live end-to-end check (`scripts/live_check.py`), all passing |
 | Law-change table (14 rows) | Working. MV Act s.150 and DPDP commencement marked **confirm** |
 | Source library | 19 judgments, all 11 issues covered (see §4) |
 | Import by link / PDF / paste | Working, tested |
@@ -76,7 +78,52 @@ Issues 2 and 3 are High Court decisions, not landmarks: an advocate should confi
 - Not real-time: updates and case data lag; always show "last checked".
 - Scraping is a POC convenience; production needs a licensed API and a legal check of terms of use.
 
-## 8. Access and secrets
+## 8. How to test it yourself
+Run both after any change. Both pass as of 19 Dec (24/24 offline; 2/2 live).
+
+```powershell
+.venv\Scripts\python -m pytest -q              # offline, no key, ~15 s: every deterministic check + security
+.venv\Scripts\python -m scripts.live_check     # live, uses the API (a few cents): both samples end to end
+```
+Then click through the app: Verify (Load sample → Run check), Library (import a link), Latest updates
+(Check now on one issue), Law changes. Expected results are in §3.
+
+**One accuracy caveat to keep in mind when you measure the catch rate:** step 1 (finding the sections, cases and
+quotes in an answer) is done by the AI model. Everything after that is exact code. If the model misses a citation,
+that citation is never checked: it is a miss, not a false "verified". When you compare against your 42
+corrections, note whether each miss happened at extraction (model didn't list it) or at checking (table/library
+gap). `live_check` can occasionally vary on reruns for the same reason: rerun once before debugging.
+
+## 9. How to extend
+| To… | Do this |
+|---|---|
+| Add a law change | Add a row to `REPLACED` (or `COMMENCEMENT`) in `app/statutes.py`; add a test in `tests/test_checks.py` |
+| Add a procedural act | Add it to `PROCEDURAL` in `app/statutes.py` (follows filing date, not offence date) |
+| Add a judgment | Library → Import from link (court sites only), or add to `app/issues.py` and run `python -m scripts.import_issues` |
+| Allow another court site | Add the domain to `ALLOWED_HOSTS` in `app/scraper.py` |
+| Change model / effort | `.env`: `JUSTIFI_MODEL`, `JUSTIFI_EFFORT` (e.g. `claude-sonnet-5-5` if Haiku misses citations) |
+| Change prompts | `EXTRACT_PROMPT`, `REWRITE_PROMPT` in `app/engine.py`, then run `live_check` |
+
+## 10. Troubleshooting
+| Symptom | Fix |
+|---|---|
+| "The Claude API key was rejected" | Key missing or wrong in `.env`. Must be an API key (`sk-ant-api…`). Restart the server after editing `.env` |
+| `address already in use` / port 8000 busy | Another server is running: close it, or use `--port 8001` |
+| Page doesn't load at `localhost:8000` | Use `http://127.0.0.1:8000` (server listens on IPv4 only) |
+| "The source site is rate-limiting us" | Indian Kanoon throttles bulk use (HTTP 429). Wait a minute; don't loop imports |
+| "Only court and judgment sites can be imported" | By design (security). Add the domain to `ALLOWED_HOSTS` if it is a genuine court site |
+| "Request blocked: must come from the Justifi Verify page" | You called a write API without the `X-Justifi: 1` header (security guard). Use the UI, or add the header |
+| Code changes don't show | The server doesn't auto-reload: stop it (Ctrl+C) and start again, or add `--reload` |
+
+## 11. Setup on Mac / Linux
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env            # add your key
+.venv/bin/python -m uvicorn app.main:app --port 8000
+.venv/bin/python -m pytest -q
+```
+
+## 12. Access and secrets
 - **API key:** not in the repo. Create your own at console.anthropic.com and put it in `.env`
   (see `.env.example`), or get one from Arjun directly, never over a public channel.
 - Model: Claude Haiku 5.5 at effort `high` (cheapest; accuracy comes mainly from code checks). Change in `.env`.
