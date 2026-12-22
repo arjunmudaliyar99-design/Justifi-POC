@@ -1,9 +1,17 @@
-"""The 11 Justifi issues: landmark judgments to import, and a topic query for the latest-updates feed.
+"""Topics followed for new judgments: a starter set with landmark judgments, plus any the user adds.
+
+The Ask page does not depend on these; it takes any question.
 
 Each case: `must` = words that must all appear in the Indian Kanoon title;
 `date` = judgment date as Indian Kanoon prints it (pins the final judgment, not interim orders).
 A case with date=None is matched on parties only and flagged for checking.
 """
+
+from pathlib import Path
+
+from . import store
+
+CUSTOM = Path(__file__).resolve().parent.parent / "data" / "topics.json"
 
 ISSUES = [
     {"id": 1, "title": "Supply default, FIR (IPC 420/406), quashing and anticipatory bail",
@@ -75,5 +83,16 @@ ISSUES = [
 ]
 
 
+def every() -> list[dict]:
+    return ISSUES + store.read(CUSTOM, [])
+
+
+def add(topic: str) -> dict:
+    topics = every()
+    new = {"id": max(i["id"] for i in topics) + 1, "title": topic, "topic": topic, "cases": []}
+    store.write(CUSTOM, topics[len(ISSUES):] + [new])
+    return new
+
+
 def get(issue_id: int) -> dict:
-    return next(i for i in ISSUES if i["id"] == issue_id)
+    return next(i for i in every() if i["id"] == issue_id)

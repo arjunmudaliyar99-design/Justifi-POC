@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Justifi Verify</title>
+<title>Justifi Research</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2314213d'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23b8893b' font-family='serif'>§</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:wght@500;600&display=swap" rel="stylesheet">
@@ -67,23 +67,42 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05
 .newb{background:var(--gold);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-right:6px}
 .itag{font-size:11px;font-weight:600;background:#eef1f8;color:var(--navy);padding:2px 8px;border-radius:999px;margin-right:6px}
 .form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+.err{overflow-wrap:anywhere}
+aside{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+#libList thead th{position:sticky;top:0;background:#fff}
 </style>
 </head>
 <body>
 <div class="app">
 <aside>
-  <div class="brand">Justifi <b>Verify</b></div>
-  <div class="tag">Citation &amp; freshness check</div>
-  <button class="nav active" data-view="verify">✓&nbsp; Verify an answer</button>
+  <div class="brand">Justifi <b>Research</b></div>
+  <div class="tag">Answers from real judgments</div>
+  <button class="nav active" data-view="ask">?&nbsp; Ask a question</button>
   <button class="nav" data-view="library">▤&nbsp; Source library</button>
   <button class="nav" data-view="updates">↻&nbsp; Latest updates</button>
   <button class="nav" data-view="laws">§&nbsp; Law changes</button>
+  <button class="nav" data-view="verify">✓&nbsp; Check an AI answer</button>
   <div class="foot">Proof of concept. Every result needs advocate review before publication. Not legal advice.</div>
 </aside>
 
 <main>
 <!-- VERIFY -->
-<section id="v-verify">
+<section id="v-ask">
+  <h1>Ask a legal question</h1>
+  <p class="sub">Any Indian law question. We search court and legal sites, read the judgments, and write an answer in which every quote is matched to its source.</p>
+  <div class="card">
+    <label for="q"><h2>Your question</h2></label>
+    <textarea id="q" style="min-height:130px" placeholder="Include the key facts, dates and the State, e.g. A builder in Pune has delayed possession by three years…"></textarea>
+    <div class="row"><button class="btn" id="ask">Get answer</button></div>
+    <p class="small" id="askState" role="status"></p>
+    <div id="askErr"></div>
+  </div>
+  <div class="card hidden" id="ans" style="margin-top:22px"></div>
+  <div class="card hidden" id="savedCard" style="margin-top:22px"><h2>Saved answers</h2><p class="small">Opening one is instant and uses no API credit.</p><div id="savedList"></div></div>
+</section>
+
+<section id="v-verify" class="hidden">
   <h1>Verify a research answer</h1>
   <p class="sub">Paste an AI-generated answer. We check every section, case and quote against the law-change table and your source library, then produce a clean version.</p>
   <div class="grid">
@@ -107,6 +126,14 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05
   <p class="sub">Judgments the checker trusts. Quotes are matched against these texts, paragraph by paragraph.</p>
   <div class="grid">
     <div>
+      <div class="card" style="margin-bottom:22px">
+        <h2>Automatic import</h2>
+        <p id="autoState" role="status">Loading…</p>
+        <div class="row"><button class="btn" id="autoNow">Import now</button></div>
+        <p class="small">Finds new judgments for the topics you follow once a day while the app is running. Cases cited in an answer you verify are looked up too, and imported only when the parties and year match exactly.</p>
+        <div id="autoErr"></div>
+      </div>
+      <details><summary>Add a judgment yourself (link, PDF or text)</summary>
       <div class="card">
         <h2>Import from a link</h2>
         <input id="url" placeholder="https://indiankanoon.org/doc/…  or a judgment PDF link">
@@ -124,16 +151,20 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05
         </div>
         <div class="row"><button class="btn" id="addDoc">Add to library</button></div>
       </div>
+      </details>
       <div id="libErr"></div>
     </div>
-    <div class="card"><h2>In the library</h2><div id="libList"></div></div>
+    <div class="card"><h2>In the library <span id="libCount"></span></h2>
+      <input id="libFind" type="search" aria-label="Search the library" placeholder="Search by case, court, year or topic number">
+      <div id="libList" tabindex="0" role="region" aria-label="Judgments" style="margin-top:12px;max-height:calc(100vh - 270px);min-height:300px;overflow-y:auto"></div></div>
   </div>
 </section>
 
 <!-- UPDATES -->
 <section id="v-updates" class="hidden">
   <h1>Latest updates</h1>
-  <p class="sub">Newest judgments from all courts for each of the 11 issues. Check an issue to fetch what's new since your last check; import anything relevant into the library.</p>
+  <p class="sub">Newest judgments found for each topic you follow. Checked automatically once a day, and new judgments go into the library. Add any topic to follow it.</p>
+  <div class="card" style="margin-bottom:22px"><div class="row"><input id="topic" aria-label="New topic" placeholder="Follow a topic, e.g. RERA refund for delayed possession" style="flex:1"><button class="btn" id="addTopic">Add topic</button></div><div id="topicErr"></div></div>
   <div id="updList"></div>
   <p class="small">Source: Indian Kanoon search, one request at a time. Courts upload late, so this is never real-time: always read "last checked". Production should use a licensed API.</p>
 </section>
@@ -141,8 +172,9 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05
 <!-- LAWS -->
 <section id="v-laws" class="hidden">
   <h1>Law changes we track</h1>
-  <p class="sub">Old sections, what replaced them and from when. Answers citing an old section for later facts are flagged.</p>
-  <div class="card"><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
+  <p class="sub">Amendments and new laws are looked up automatically once a day and used in answers.</p>
+  <div class="card" style="margin-bottom:22px"><h2>Found automatically</h2><p class="small" id="lawState"></p><table><thead><tr><th>Law</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawFound"></tbody></table></div>
+  <div class="card"><h2>Checked table: old sections and what replaced them</h2><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
 </section>
 </main>
 </div>
@@ -151,7 +183,7 @@ th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05
 const $=s=>document.querySelector(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>{
   document.querySelectorAll(".nav").forEach(x=>x.classList.toggle("active",x===b));
-  ["verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.view));
+  ["ask","verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==b.dataset.view));
   if(b.dataset.view==="library")loadLib(); if(b.dataset.view==="laws")loadLaws(); if(b.dataset.view==="updates")loadUpd();
 });
 async function api(url,opt={}){opt.headers={...(opt.headers||{}),"X-Justifi":"1"};const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j}
@@ -196,10 +228,108 @@ function pane(t){
   $("#copy").onclick=()=>{navigator.clipboard.writeText($("#pane .doc").innerText);$("#copy").textContent="Copied"};
 }
 
-async function loadLib(){
-  const l=await api("/api/library");
-  $("#libList").innerHTML=l.length?`<table><thead><tr><th>Case</th><th>Paras</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${d.issue?`<span class="itag">Issue ${d.issue}</span>`:""}<b>${esc(d.title)}</b><div class="small">${esc([d.court,d.year,d.citation].filter(Boolean).join(" · "))}</div></td><td>${d.paragraph_count}</td><td><button class="btn ghost" onclick="del('${d.id}')">Remove</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No judgments yet. Import one with a link.</div>';
+const STAGE={search:"Searching court and legal sites…",read:"Opening and saving the judgments…",write:"Writing the answer and checking every quote…"};
+const link=u=>/^https?:\/\//.test(u||"")?esc(u):"";
+const plain=l=>`<ul>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+const sec=(t,l,f)=>l.length?`<h3>${t}</h3>${f(l)}`:"";
+let SAVED=[];
+const sameQ=q=>q.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
+async function loadSaved(){
+  SAVED=await api("/api/answers");
+  $("#savedCard").classList.toggle("hidden",!SAVED.length);
+  $("#savedList").innerHTML=`<table><tbody>${SAVED.map(r=>`<tr><td>${esc(r.question)}<div class="small">Saved ${new Date(r.saved).toLocaleString("en-IN")}</div></td><td style="white-space:nowrap;text-align:right"><button class="btn ghost" data-open="${r.id}">Open</button> <button class="btn ghost" data-drop="${r.id}">Remove</button></td></tr>`).join("")}</tbody></table>`;
+  document.querySelectorAll("[data-open]").forEach(b=>b.onclick=()=>openSaved(b.dataset.open));
+  document.querySelectorAll("[data-drop]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this saved answer?")){await api("/api/answers/"+b.dataset.drop,{method:"DELETE"});loadSaved()}});
 }
+async function showPassages(){  // no AI needed: search the judgments and Acts already saved
+  const l=await api("/api/passages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("#q").value})}).catch(()=>[]);
+  if(!l.length)return;
+  $("#ans").innerHTML=`<div class="doc"><h3>Closest passages in the source library</h3><p class="small">This is a word search of saved judgments and Acts, not an answer. Some results may not be relevant.</p>
+   ${l.map(p=>`<p><b>${link(p.url)?`<a href="${link(p.url)}" target="_blank" rel="noopener">${esc(p.doc)} ↗</a>`:esc(p.doc)}</b>${p.n?` <span class="small">para ${esc(String(p.n))}</span>`:""}${p.court?` <span class="small">${esc(p.court)}</span>`:""}<br>${esc(p.text.length>600?p.text.slice(0,600)+"…":p.text)}</p>`).join("")}</div>`;
+  $("#ans").classList.remove("hidden");
+}
+async function openSaved(id){
+  $("#askErr").innerHTML="";
+  try{const a=await api("/api/answers/"+id);$("#q").value=a.question;showAnswer(a);$("#ans").scrollIntoView({block:"start"})}
+  catch(e){$("#askErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+$("#ask").onclick=()=>{const hit=SAVED.find(r=>sameQ(r.question)===sameQ($("#q").value));hit?openSaved(hit.id):askNew()};
+async function askNew(){
+  const b=$("#ask"),t0=Date.now();$("#askErr").innerHTML="";b.disabled=true;$("#ans").classList.add("hidden");
+  try{
+    const {id}=await api("/api/research",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("#q").value})});
+    for(;;){
+      const j=await api("/api/research/"+id);
+      if(j.status==="failed")throw new Error(j.error);
+      if(j.status==="done"){showAnswer(j.result);break}
+      $("#askState").textContent=`${STAGE[j.stage]} ${Math.round((Date.now()-t0)/1000)}s`;
+      await new Promise(r=>setTimeout(r,1500));
+    }
+  }catch(e){$("#askErr").innerHTML=`<div class="err">${esc(e.message)}</div>`;await showPassages()}
+  finally{b.disabled=false;$("#askState").textContent="";loadSaved()}
+}
+loadSaved();
+function showAnswer(a){
+  const quotes=a.authorities.filter(x=>x.quote).length, refs=[], base=u=>(u||"").split("#")[0];
+  const cite=s=>{  // one number per judgment, used in the detailed answer and in the reference list
+    let n=refs.findIndex(r=>base(r.url)===base(s.url)&&r.doc===s.doc);
+    if(n<0)n=refs.push({doc:s.doc,court:s.court,url:s.url})-1;
+    return `<a href="${link(s.url)}" target="_blank" rel="noopener" title="${esc(s.doc)}${s.para?", para "+esc(String(s.para)):""}">[${n+1}]</a>`};
+  const points=l=>`<ul>${l.map(x=>`<li>${esc(x.text)} ${x.sources.length?[...new Set(x.sources.map(cite))].join(" "):'<span class="confirm">No source: confirm</span>'}</li>`).join("")}</ul>`;
+  const links=(l,text)=>`<ul>${l.map(x=>`<li>${text(x)} <a href="${link(x.url)}" target="_blank" rel="noopener">Source ↗</a></li>`).join("")}</ul>`;
+  const auths=a.authorities.map(x=>`<li><b>${cite(x)} ${esc(x.doc)}</b>${x.para?` <span class="small">para ${esc(String(x.para))}</span>`:""}${x.court?` <span class="small">${esc(x.court)}</span>`:""}<br>${esc(x.proposition)}${x.quote?`<blockquote style="margin:8px 0;padding-left:12px;border-left:3px solid var(--navy)">“${esc(x.quote)}”</blockquote>`:""}</li>`).join("");
+  const full=sec("Governing law",a.law,points)+sec("Applied to these facts",a.application,points)+sec("Risks and counter-arguments",a.risks,points)
+    +sec("Next steps",a.next_steps,plain)+sec("Recent law changes reported",a.law_changes,l=>links(l,x=>esc(x.text)))+sec("Still to confirm",a.gaps,plain);
+  const main=new Set(a.authorities.map(x=>x.doc+base(x.url))), others=refs.map((r,i)=>({...r,n:i+1})).filter(r=>!main.has(r.doc+base(r.url)));
+  const list=(auths?`<h3>Main authorities</h3><ul style="list-style:none;padding-left:0">${auths}</ul>`:"")
+    +sec("Other judgments and sections used",others,l=>`<ul style="list-style:none;padding-left:0">${l.map(r=>`<li>[${r.n}] <a href="${link(r.url)}" target="_blank" rel="noopener">${esc(r.doc)} ↗</a>${r.court?` <span class="small">${esc(r.court)}</span>`:""}</li>`).join("")}</ul>`)
+    +sec("Further reading",a.further_reading,l=>links(l,x=>esc(x.title)));
+  const open=[...a.law,...a.application,...a.risks].filter(x=>!x.sources.length).length;
+  $("#ans").innerHTML=`${a.saved?`<p class="small">Saved answer from ${new Date(a.saved).toLocaleString("en-IN")}.${a.edited?` <b>${esc(a.edited)}.</b>`:""} <button class="btn ghost" id="again">Get a new answer</button></p>`:""}${a.draft?`<p><span class="confirm">Draft from saved sources, needs checking</span> <span class="small">Written by a free backup model because the Claude API is not available. No web search was done.</span></p>`:""}<div class="doc"><h3>Short answer</h3><p class="lead">${esc(a.short_answer)}</p>
+   ${a.warnings.length?`<div class="err">${a.warnings.map(esc).join("<br>")}</div>`:""}
+   ${sec("In plain English",a.plain_summary,plain)}</div>
+   ${open?`<p class="small">${open} point(s) in the detailed answer have no source and need confirming.</p>`:""}
+   <div class="row" style="margin-top:16px"><button class="btn" data-more="full" aria-expanded="false" aria-controls="ansFull">Full detailed answer</button>
+    <button class="btn ghost" data-more="refs" aria-expanded="false" aria-controls="ansRefs">References (${refs.length})</button></div>
+   <div class="doc hidden" id="ansFull">${full}</div><div class="doc hidden" id="ansRefs">${list}</div>
+   <p class="small" style="margin-top:14px">${a.judgments_read} sources read · ${quotes} quote(s) matched word for word · Model: ${esc(a.model)}${a.edited?` · ${esc(a.edited)}`:""} · Needs advocate review. Not legal advice.</p>`;
+  if(a.saved)$("#again").onclick=askNew;
+  const panes={full:"#ansFull",refs:"#ansRefs"};
+  document.querySelectorAll("#ans [data-more]").forEach(b=>b.onclick=()=>{  // one at a time, so the page stays short
+    document.querySelectorAll("#ans [data-more]").forEach(x=>{
+      const show=x===b&&x.getAttribute("aria-expanded")==="false";
+      x.setAttribute("aria-expanded",show);x.classList.toggle("ghost",!show);$(panes[x.dataset.more]).classList.toggle("hidden",!show)})});
+  document.querySelector('#ans [data-more="full"]').classList.remove("ghost");
+  $("#ans").classList.remove("hidden");
+}
+$("#addTopic").onclick=async()=>{$("#topicErr").innerHTML="";
+  try{await api("/api/topics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:$("#topic").value})});$("#topic").value="";loadUpd();setTimeout(loadUpd,40000)}
+  catch(e){$("#topicErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+let autoTimer,autoWas=false;
+async function loadAuto(){
+  clearTimeout(autoTimer);
+  const s=await api("/api/autoimport");
+  $("#autoNow").disabled=s.running;
+  $("#autoState").textContent=s.running?"Importing now. This takes a few minutes; you can keep working."
+    :(s.enabled?"On. ":"Daily import is off. ")+(s.last_run?`Last run ${new Date(s.last_run).toLocaleString("en-IN")}: ${s.added.length} judgment(s) added.`:"Not run yet.");
+  $("#autoErr").innerHTML=!s.running&&s.errors.length?`<div class="err">${s.errors.map(esc).join("<br>")}</div>`:"";
+  if(s.running||autoWas)refreshList();
+  autoWas=s.running;
+  if(s.running)autoTimer=setTimeout(loadAuto,5000);
+}
+$("#autoNow").onclick=async()=>{$("#autoNow").disabled=true;await api("/api/autoimport",{method:"POST"});setTimeout(loadAuto,500)};
+async function loadLib(){await refreshList();loadAuto()}
+let LIB=[];
+async function refreshList(){
+  LIB=(await api("/api/library")).reverse();drawLib();
+}
+function drawLib(){
+  const w=$("#libFind").value.toLowerCase().split(/\s+/).filter(Boolean);
+  const l=LIB.filter(d=>{const t=[d.title,d.court,d.year,d.citation,d.issue?"topic "+d.issue:""].join(" ").toLowerCase();return w.every(x=>t.includes(x))});
+  $("#libCount").textContent=w.length?`(${l.length} of ${LIB.length})`:`(${LIB.length})`;
+  $("#libList").innerHTML=l.length?`<table><thead><tr><th>Case</th><th>Paras</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${d.issue?`<span class="itag">Topic ${d.issue}</span>`:""}<b>${link(d.url)?`<a href="${link(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}</b><div class="small">${esc([d.court,d.year,d.citation].filter(Boolean).join(" · "))}</div></td><td>${d.paragraph_count}</td><td><button class="btn ghost" onclick="del('${d.id}')">Remove</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No judgments yet. Import one with a link.</div>';
+}
+$("#libFind").oninput=drawLib;
 async function del(id){await api("/api/library/"+id,{method:"DELETE"});loadLib()}
 $("#fetchUrl").onclick=async()=>{
   const b=$("#fetchUrl");b.disabled=true;b.innerHTML='<span class="spin"></span>Fetching';$("#libErr").innerHTML="";
@@ -229,7 +359,10 @@ async function imp(id,url,b){b.disabled=true;b.textContent="Importing…";
   try{await api("/api/library/url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,issue:id})});b.outerHTML='<span class="chip ok">In library</span>'}
   catch(e){b.disabled=false;b.textContent="Import";document.querySelector("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 async function loadLaws(){
-  $("#lawRows").innerHTML=(await api("/api/laws")).map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?'<span class="confirm">confirm</span>':""}</td><td>${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+  const j=await api("/api/laws");
+  $("#lawState").textContent=j.last_checked?"Last checked "+new Date(j.last_checked).toLocaleString("en-IN")+". Confirm each entry at its source before relying on it.":"Not checked yet. The first check runs by itself.";
+  $("#lawFound").innerHTML=j.found.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)} <a href="${link(r.url)}" target="_blank" rel="noopener">Source ↗</a></td><td style="white-space:nowrap">${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+  $("#lawRows").innerHTML=j.checked.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?'<span class="confirm">confirm</span>':""}</td><td>${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
 }
 </script>
 </body>

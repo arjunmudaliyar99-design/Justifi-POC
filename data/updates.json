@@ -3,174 +3,1029 @@
   "seen": [
    "107009609",
    "110055624",
+   "120000794",
+   "125833416",
+   "135332814",
    "148192845",
+   "149673058",
    "15109106",
    "152269029",
    "183090510",
+   "199837517",
+   "32364305",
+   "5630720",
+   "56982823",
+   "60566727",
+   "6587395",
+   "66513836",
    "74494646",
    "85901848",
    "90056576",
-   "95546087"
+   "95546087",
+   "98971044"
   ],
   "results": [
    {
-    "doc_id": "85901848",
-    "title": "Reckon Industries Limited vs Warm Forgings Private Limited on 28 November, 2026",
-    "url": "https://indiankanoon.org/doc/85901848/",
-    "source": "Delhi District Court",
+    "doc_id": "56982823",
+    "title": "Abhishek Singh vs Tetra-Pack India Pvt. Ltd. & Anr. & Ors on 30 June, 2026",
+    "url": "https://indiankanoon.org/doc/56982823/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "74494646",
-    "title": "Greenopolis Welfare Confederation vs Rakesh Kumar Gupta on 30 September, 2026",
-    "url": "https://indiankanoon.org/doc/74494646/",
-    "source": "Supreme Court of India",
+    "doc_id": "149673058",
+    "title": "Hotel Horizon Pvt. Ltd vs Tea4Health Pvt. Ltd on 6 May, 2026",
+    "url": "https://indiankanoon.org/doc/149673058/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "107009609",
-    "title": "Elixiray Consulting Private Ltd vs Neblio Technologies Private Limited on 24 September, 2026",
-    "url": "https://indiankanoon.org/doc/107009609/",
-    "source": "Bombay High Court",
+    "doc_id": "60566727",
+    "title": "Span Engineers vs Pragati Infra And Engineering Llp on 28 April, 2026",
+    "url": "https://indiankanoon.org/doc/60566727/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "148192845",
-    "title": "M/S Jayhind Steel Traders vs Anshul Vashistha on 9 September, 2026",
-    "url": "https://indiankanoon.org/doc/148192845/",
-    "source": "Supreme Court - Daily Orders",
+    "doc_id": "32364305",
+    "title": "Js Steel Co Ltd vs Amod Stampings Pvt Ltd on 20 April, 2026",
+    "url": "https://indiankanoon.org/doc/32364305/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "183090510",
-    "title": "Sachin Kumar Jain vs State Of U.P. And 7 Others on 7 September, 2026",
-    "url": "https://indiankanoon.org/doc/183090510/",
-    "source": "Allahabad High Court",
+    "doc_id": "5630720",
+    "title": "Narayani Resources Private Limited vs Essar Power Gujarat Limited on 10 April, 2026",
+    "url": "https://indiankanoon.org/doc/5630720/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "125833416",
+    "title": "Attluru Sreenivasulu Reddy vs A.S. Met Corp Private Limited & Ors on 23 March, 2026",
+    "url": "https://indiankanoon.org/doc/125833416/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "95546087",
-    "title": "M/S. Viceroy Hotels Limited vs The State Of Telangana on 2 September, 2026",
-    "url": "https://indiankanoon.org/doc/95546087/",
-    "source": "Telangana High Court",
+    "doc_id": "120000794",
+    "title": "Indu Jain Sole Proprietor Of M/S. Ib ... vs Birla Jewels Ltd & Ors on 19 March, 2026",
+    "url": "https://indiankanoon.org/doc/120000794/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "199837517",
+    "title": "Ambro Asia Private Limited vs Unox Spa Anr on 7 January, 2026",
+    "url": "https://indiankanoon.org/doc/199837517/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "110055624",
-    "title": "Daiichi Sankyo Company, Limited vs Malvinder Mohan Singh And Ors on 31 August, 2026",
-    "url": "https://indiankanoon.org/doc/110055624/",
-    "source": "Delhi High Court",
+    "doc_id": "66513836",
+    "title": "Bhuvan Kumar Gupta vs Maverick Developers And Colonisers ... on 11 December, 2025",
+    "url": "https://indiankanoon.org/doc/66513836/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "90056576",
-    "title": "Ashna Yatin Khanna vs Jsw Steel Limited on 27 August, 2026",
-    "url": "https://indiankanoon.org/doc/90056576/",
-    "source": "Bombay High Court",
-    "new": false
-   },
-   {
-    "doc_id": "15109106",
-    "title": "Jsw Steel Ltd vs Delta Iron And Steel Co. Pvt. Ltd. And 2 ... on 27 August, 2026",
-    "url": "https://indiankanoon.org/doc/15109106/",
-    "source": "Bombay High Court",
-    "new": false
-   },
-   {
-    "doc_id": "152269029",
-    "title": "Jsw Steel Ltd vs Delta Iron And Steel Co. Pvt. Ltd. And Ors on 27 August, 2026",
-    "url": "https://indiankanoon.org/doc/152269029/",
-    "source": "Bombay High Court",
+    "doc_id": "135332814",
+    "title": "Drilltech Engineers Private Limited vs Dlf Limited on 1 May, 2025",
+    "url": "https://indiankanoon.org/doc/135332814/",
+    "source": "",
     "new": false
    }
   ],
-  "last_checked": "2026-12-19T16:39"
+  "last_checked": "2026-12-22T12:48"
  },
  "2": {
   "seen": [
+   "101651007",
    "101734631",
+   "104616545",
    "107280210",
+   "115771010",
    "126475475",
+   "145281165",
    "146702999",
    "15363934",
    "158853673",
+   "161153400",
+   "171266890",
+   "17469759",
+   "179496628",
    "181042507",
+   "188690308",
    "189252868",
+   "28391476",
+   "41621867",
+   "51821136",
    "6061729",
+   "69372582",
+   "79586972",
    "95598534"
   ],
   "results": [
    {
-    "doc_id": "189252868",
-    "title": "Aritra vs Smt. Anita Sengupta on 8 December, 2026",
-    "url": "https://indiankanoon.org/doc/189252868/",
-    "source": "Calcutta High Court (Appellete Side)",
-    "new": false
-   },
-   {
-    "doc_id": "95598534",
-    "title": "Yousuf Parwez vs Sri Amitendra Sen on 4 December, 2026",
-    "url": "https://indiankanoon.org/doc/95598534/",
-    "source": "Calcutta High Court (Appellete Side)",
-    "new": false
-   },
-   {
-    "doc_id": "181042507",
-    "title": "Bhanumati Dutta & Anr vs Ranjit Kumar Dutta & Ors on 13 November, 2026",
-    "url": "https://indiankanoon.org/doc/181042507/",
-    "source": "Calcutta High Court (Appellete Side)",
-    "new": false
-   },
-   {
     "doc_id": "107280210",
     "title": "Bhanumati Dutta & Ors vs Ranjit Kumar Dutta & Ors on 12 November, 2026",
     "url": "https://indiankanoon.org/doc/107280210/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "15363934",
-    "title": "Shankari Patra vs Asha Bansal & Others on 15 October, 2026",
-    "url": "https://indiankanoon.org/doc/15363934/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "115771010",
+    "title": "Md. Hasinuddin & Anr vs Beauty Dutta on 10 September, 2026",
+    "url": "https://indiankanoon.org/doc/115771010/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "6061729",
-    "title": "(Ad 58) vs Smt. Sibani Mitra on 29 September, 2026",
-    "url": "https://indiankanoon.org/doc/6061729/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "145281165",
+    "title": "Archana Jaiswal vs Kaushik Roy & Ors on 8 September, 2026",
+    "url": "https://indiankanoon.org/doc/145281165/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "146702999",
-    "title": "Tapas Paul vs Smt. Mamata Khutia on 18 September, 2026",
-    "url": "https://indiankanoon.org/doc/146702999/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "179496628",
+    "title": "Manab Choudhury vs Mira Mullick on 5 May, 2026",
+    "url": "https://indiankanoon.org/doc/179496628/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "101734631",
-    "title": "Sanjoy Paul vs Ayodhya Prasad And Anr on 18 September, 2026",
-    "url": "https://indiankanoon.org/doc/101734631/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "104616545",
+    "title": "Dipak Ojha vs Santosh Kr. Gupta & Anr on 2 September, 2025",
+    "url": "https://indiankanoon.org/doc/104616545/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "126475475",
-    "title": "Sri Subrata Sen vs Smt. Shelly Jaiswal & Another on 17 September, 2026",
-    "url": "https://indiankanoon.org/doc/126475475/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "188690308",
+    "title": "Biswajit Panda vs Pratima Poira & Ors on 8 February, 2024",
+    "url": "https://indiankanoon.org/doc/188690308/",
+    "source": "",
     "new": false
    },
    {
-    "doc_id": "158853673",
-    "title": "M.A. Construction & Trading Company ... vs State Of West Bengal & Ors on 16 September, 2026",
-    "url": "https://indiankanoon.org/doc/158853673/",
-    "source": "Calcutta High Court (Appellete Side)",
+    "doc_id": "161153400",
+    "title": "Ab vs Smt. Bela Mukherjee And Another on 11 January, 2024",
+    "url": "https://indiankanoon.org/doc/161153400/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "69372582",
+    "title": "Deep Chand Hirawat vs Smt. Kamala Devi Chowdhary & Ors on 3 January, 2024",
+    "url": "https://indiankanoon.org/doc/69372582/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "79586972",
+    "title": "Sri Tarak Mukherjee vs Sri Narayan Chandra Saha @ Narayan Saha on 5 September, 2023",
+    "url": "https://indiankanoon.org/doc/79586972/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "51821136",
+    "title": "Section 7(3) in The West Bengal Premises Tenancy Act, 1997",
+    "url": "https://indiankanoon.org/doc/51821136/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:45"
+ },
+ "1": {
+  "seen": [
+   "103435883",
+   "103797429",
+   "11487626",
+   "118513321",
+   "120329996",
+   "131172477",
+   "142739457",
+   "165839525",
+   "171027270",
+   "184754439",
+   "187524454",
+   "21188202",
+   "22269070",
+   "22706820",
+   "26482810",
+   "52908162",
+   "58913330",
+   "70964142",
+   "99806954"
+  ],
+  "results": [
+   {
+    "doc_id": "103435883",
+    "title": "Faizan Ahmad vs State Nct Of Delhi & Anr on 5 November, 2026",
+    "url": "https://indiankanoon.org/doc/103435883/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "142739457",
+    "title": "Mohit Goel & Anr vs State Of Nct Of Delhi & Anr on 5 November, 2026",
+    "url": "https://indiankanoon.org/doc/142739457/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "11487626",
+    "title": "Mohit Sabharwal vs State Of Rajasthan on 4 November, 2026",
+    "url": "https://indiankanoon.org/doc/11487626/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "120329996",
+    "title": "Siddarth Sharma vs State Nct Of Delhi Through Eow & Anr on 3 November, 2026",
+    "url": "https://indiankanoon.org/doc/120329996/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "103797429",
+    "title": "Shila Nand Jha & Anr vs The State Nct Of Delhi & Anr on 2 November, 2026",
+    "url": "https://indiankanoon.org/doc/103797429/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "187524454",
+    "title": "Rina S Charaniya vs The State Of Bihar on 27 October, 2026",
+    "url": "https://indiankanoon.org/doc/187524454/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "118513321",
+    "title": "Mayur Ghanshyam Rajgor vs State Of Gujarat on 23 October, 2026",
+    "url": "https://indiankanoon.org/doc/118513321/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "99806954",
+    "title": "Amarben W/O Devabhai Chauhan vs State Of Gujarat on 19 October, 2026",
+    "url": "https://indiankanoon.org/doc/99806954/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "21188202",
+    "title": "Sh Sooraj Saini And Ors vs State Nct Of Delhi And Another on 14 October, 2026",
+    "url": "https://indiankanoon.org/doc/21188202/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "70964142",
+    "title": "Sushant Atri & Ors vs State Nct Of Delhi And Ors on 9 October, 2026",
+    "url": "https://indiankanoon.org/doc/70964142/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:44"
+ },
+ "3": {
+  "seen": [
+   "115576888",
+   "116055880",
+   "165956864",
+   "189569451",
+   "20219856",
+   "23552762",
+   "2676529",
+   "37366885",
+   "37438607",
+   "43005362",
+   "48102115",
+   "58244351",
+   "92401918"
+  ],
+  "results": [
+   {
+    "doc_id": "92401918",
+    "title": "Rose Villa Co-Operative Housing ... vs The District Deputy Registrar, ... on 6 October, 2026",
+    "url": "https://indiankanoon.org/doc/92401918/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "58244351",
+    "title": "Ariisto Realtors Private Limited vs District Deputy Registrar Cooperative ... on 17 July, 2026",
+    "url": "https://indiankanoon.org/doc/58244351/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "116055880",
+    "title": "Kapita Enclave Bldg. M Co-Op Housing ... vs Kiran Builders Pvt. Ltd. on 18 June, 2026",
+    "url": "https://indiankanoon.org/doc/116055880/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "165956864",
+    "title": "Upvan Woodlands Co Op. Hsg. Soc. Ltd vs M/S. Upvan Developers And Ors on 15 June, 2026",
+    "url": "https://indiankanoon.org/doc/165956864/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "2676529",
+    "title": "Ganesh Krupa Chs Ltd. vs State Of Maharashtra Through Its ... on 21 April, 2026",
+    "url": "https://indiankanoon.org/doc/2676529/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "37366885",
+    "title": "Balwantpuram Samrajya Co. Op. Hsg. Soc. ... vs M/S. Pethkar Projects And Anr on 18 April, 2026",
+    "url": "https://indiankanoon.org/doc/37366885/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "20219856",
+    "title": "Gerald Michael Misquitta vs The State Of Maharashtra And 11 Ors. on 25 February, 2026",
+    "url": "https://indiankanoon.org/doc/20219856/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "189569451",
+    "title": "Radhakrishna Properties Private ... vs District Deputy Registrar- Co-Op ... on 24 February, 2026",
+    "url": "https://indiankanoon.org/doc/189569451/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "37438607",
+    "title": "Parmanand Builders Llp vs Competent Authority And District ... on 24 February, 2026",
+    "url": "https://indiankanoon.org/doc/37438607/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "48102115",
+    "title": "Umesh S Bapat And Anr vs State Of Maharashtra Thr Ministry Of ... on 9 February, 2026",
+    "url": "https://indiankanoon.org/doc/48102115/",
+    "source": "",
     "new": false
    }
   ],
-  "last_checked": "2026-12-19T16:47"
+  "last_checked": "2026-12-22T12:45"
+ },
+ "4": {
+  "seen": [
+   "13837772",
+   "146606054",
+   "150354525",
+   "154990746",
+   "166366770",
+   "23412613",
+   "44506470",
+   "50700517",
+   "54867268",
+   "59605599",
+   "64067511",
+   "86150888"
+  ],
+  "results": [
+   {
+    "doc_id": "86150888",
+    "title": "Shaleen Khemani & Ors vs The State Of West Bengal & Anr on 19 November, 2026",
+    "url": "https://indiankanoon.org/doc/86150888/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "64067511",
+    "title": "Ukhc010197962026 vs Prayas Global on 4 November, 2026",
+    "url": "https://indiankanoon.org/doc/64067511/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "154990746",
+    "title": "Pranab Biswas vs Santonu Choudhury on 11 September, 2026",
+    "url": "https://indiankanoon.org/doc/154990746/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "50700517",
+    "title": "Pravin Kumar Agarwal And Ors vs Ddev Plastiks Industries Limited on 11 September, 2026",
+    "url": "https://indiankanoon.org/doc/50700517/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "23412613",
+    "title": "Sanjeeva Shukla @ Sanjiv Shukla vs Natasha Sood on 31 August, 2026",
+    "url": "https://indiankanoon.org/doc/23412613/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "44506470",
+    "title": "Sanjeeva Shukla @ Sanjiv Shukla vs Alok Kumar Chamria Huf on 31 August, 2026",
+    "url": "https://indiankanoon.org/doc/44506470/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "146606054",
+    "title": "L. Ramesh vs State Of Telangana on 8 June, 2026",
+    "url": "https://indiankanoon.org/doc/146606054/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "54867268",
+    "title": "Swamy Nathan Ramalingam vs Ckers Finance Pvt. Ltd on 30 March, 2026",
+    "url": "https://indiankanoon.org/doc/54867268/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "13837772",
+    "title": "Smt. Sonali Thanawala vs M/S Sandeep Industries on 11 February, 2026",
+    "url": "https://indiankanoon.org/doc/13837772/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "166366770",
+    "title": "Mr. Ashwani Kumar Singh And Others & Ors vs M/S Vyagrah Infrastructures Pvt. Ltd on 9 February, 2026",
+    "url": "https://indiankanoon.org/doc/166366770/",
+    "source": "",
+    "new": false
+   }
+  ],
+  "last_checked": "2026-12-22T12:46"
+ },
+ "5": {
+  "seen": [
+   "106187407",
+   "115465505",
+   "118469399",
+   "12112641",
+   "125720129",
+   "147753976",
+   "162652252",
+   "189250399",
+   "49920835",
+   "64431199",
+   "75966275",
+   "76318858",
+   "8315223",
+   "84505152",
+   "93090733"
+  ],
+  "results": [
+   {
+    "doc_id": "125720129",
+    "title": "Bank Of India vs District Magistrate District on 9 December, 2026",
+    "url": "https://indiankanoon.org/doc/125720129/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "106187407",
+    "title": "Moshin Khan vs Reserve Bank Of India on 23 November, 2026",
+    "url": "https://indiankanoon.org/doc/106187407/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "162652252",
+    "title": "Shashi R. Jatia vs Prudent Arc And Ors on 13 October, 2026",
+    "url": "https://indiankanoon.org/doc/162652252/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "84505152",
+    "title": "Finance Limited & Ors vs Golam Sabir & Ors on 9 April, 2026",
+    "url": "https://indiankanoon.org/doc/84505152/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "64431199",
+    "title": "Asif Bin Sayed vs The Authorized Officer on 6 April, 2026",
+    "url": "https://indiankanoon.org/doc/64431199/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "12112641",
+    "title": "M/S Tandon And Company Thru. Proprietor ... vs Debt. Recovery Tribunal Lko. Thru. ... on 16 January, 2026",
+    "url": "https://indiankanoon.org/doc/12112641/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "93090733",
+    "title": "WPMS/890/2024 on 8 April, 2024",
+    "url": "https://indiankanoon.org/doc/93090733/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "115465505",
+    "title": "M/S Bansal Agro Products Others ... vs District Magistrate on 17 August, 2023",
+    "url": "https://indiankanoon.org/doc/115465505/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "49920835",
+    "title": "Mr. Nageshwar Rao S/O Rajshekhara Rao ... vs Collector, Collector Office Civil ... on 17 March, 2023",
+    "url": "https://indiankanoon.org/doc/49920835/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "147753976",
+    "title": "Bajaj Finance Ltd vs M/S. Ali Agency And Others .... Opposite ... on 10 January, 2022",
+    "url": "https://indiankanoon.org/doc/147753976/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:47"
+ },
+ "6": {
+  "seen": [
+   "100881132",
+   "123615695",
+   "143629785",
+   "148857569",
+   "167899931",
+   "186412103",
+   "190145914",
+   "30405658",
+   "42259225",
+   "47291825",
+   "99627266"
+  ],
+  "results": [
+   {
+    "doc_id": "47291825",
+    "title": "Tata Projects Limited vs Yamuna International Airport Private ... on 26 November, 2026",
+    "url": "https://indiankanoon.org/doc/47291825/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "123615695",
+    "title": "M/S Onycon Infrastructure vs Virtuaal Pareng Hydro Private Limited & ... on 27 October, 2026",
+    "url": "https://indiankanoon.org/doc/123615695/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "99627266",
+    "title": "M/S Sanjeevni Infra Projects Limited vs Union Of India & Anr on 7 October, 2026",
+    "url": "https://indiankanoon.org/doc/99627266/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "148857569",
+    "title": "Consolidated Construction Consortium ... vs Oil And Natural Gas Corporation Ltd on 29 September, 2026",
+    "url": "https://indiankanoon.org/doc/148857569/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "100881132",
+    "title": "M/S Vishal Infrastructure Ltd. And M/S ... vs Chief Engineer (Const)-I, North ... on 16 July, 2026",
+    "url": "https://indiankanoon.org/doc/100881132/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "42259225",
+    "title": "Irb Mp Expressway Private Limited vs Mumbai Pune Expressway Limited on 8 June, 2026",
+    "url": "https://indiankanoon.org/doc/42259225/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "30405658",
+    "title": "Rkec Projects Limited vs Maharashtra Maritime Board Through Its ... on 9 April, 2026",
+    "url": "https://indiankanoon.org/doc/30405658/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "143629785",
+    "title": "Sadguru Engineers And Allied Services ... vs National Highways Infrastructure ... on 24 February, 2026",
+    "url": "https://indiankanoon.org/doc/143629785/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "186412103",
+    "title": "M/S Safety Controls And Devices Ltd vs Ntpc Renewable Energy Limited And Ors on 12 February, 2026",
+    "url": "https://indiankanoon.org/doc/186412103/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "167899931",
+    "title": "Ningbo Aux Imp And Exp Co Ltd vs Amstrad Consumer India Pvt Ltd on 28 January, 2026",
+    "url": "https://indiankanoon.org/doc/167899931/",
+    "source": "",
+    "new": false
+   }
+  ],
+  "last_checked": "2026-12-22T12:47"
+ },
+ "7": {
+  "seen": [
+   "10647888",
+   "136522194",
+   "138997001",
+   "148313699",
+   "148714606",
+   "155452474",
+   "175139615",
+   "18733007",
+   "19046374",
+   "199086973",
+   "25726369",
+   "30324075",
+   "43093451",
+   "63492839",
+   "6962827",
+   "79801053",
+   "9535258"
+  ],
+  "results": [
+   {
+    "doc_id": "175139615",
+    "title": "Reliance General Insurance Company ... vs Murti Singh Bisht And Others on 19 November, 2026",
+    "url": "https://indiankanoon.org/doc/175139615/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "148313699",
+    "title": "The Oriental Insurance Company Limted vs Indrapal Dhruv on 8 October, 2026",
+    "url": "https://indiankanoon.org/doc/148313699/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "19046374",
+    "title": "Subhajit Sanyal & Ors vs Bajaj Allianz Gen. Insurance Co. Ltd. & ... on 24 September, 2026",
+    "url": "https://indiankanoon.org/doc/19046374/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "155452474",
+    "title": "United India Insurance Co. Ltd vs Kothali Bhavani And Others on 18 August, 2026",
+    "url": "https://indiankanoon.org/doc/155452474/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "148714606",
+    "title": "Ramwati vs Rajinder Kapoor And Others on 6 June, 2026",
+    "url": "https://indiankanoon.org/doc/148714606/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "6962827",
+    "title": "Shamabanu vs Yashoda N B Reddy on 6 June, 2026",
+    "url": "https://indiankanoon.org/doc/6962827/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "10647888",
+    "title": "National Insurance Company vs Bijay Laxmi Dora And Ors. ... Opp. ... on 22 May, 2026",
+    "url": "https://indiankanoon.org/doc/10647888/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "79801053",
+    "title": "New India Assurance Co Ltd vs Leelaben Maheshbhai Prajapati on 24 March, 2026",
+    "url": "https://indiankanoon.org/doc/79801053/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "136522194",
+    "title": "Dhruv Alias Dhruv Kishore (I) (Fir ... vs Ravi (Icici Lombard) on 16 March, 2026",
+    "url": "https://indiankanoon.org/doc/136522194/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "30324075",
+    "title": "Reema vs Sonu Sharma on 26 February, 2026",
+    "url": "https://indiankanoon.org/doc/30324075/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:47"
+ },
+ "8": {
+  "seen": [
+   "116704025",
+   "129645184",
+   "131101977",
+   "146933179",
+   "161717569",
+   "165750198",
+   "172647580",
+   "172748250",
+   "186919937",
+   "188337328",
+   "189278808",
+   "23615007",
+   "3510545",
+   "37875632",
+   "45959645",
+   "4658201",
+   "80701001"
+  ],
+  "results": [
+   {
+    "doc_id": "131101977",
+    "title": "Rajesh Gill vs Tata Institute Of Fundamental Research on 4 November, 2026",
+    "url": "https://indiankanoon.org/doc/131101977/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "161717569",
+    "title": "Dr. Naveen Prakash Nautiyal vs Central University Of Kerala on 29 July, 2026",
+    "url": "https://indiankanoon.org/doc/161717569/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "116704025",
+    "title": "Rachit Raushan vs University Of Delhi on 30 April, 2026",
+    "url": "https://indiankanoon.org/doc/116704025/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "129645184",
+    "title": "T.Rangaraj vs Ms.Joy Crizildaa on 7 January, 2026",
+    "url": "https://indiankanoon.org/doc/129645184/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "146933179",
+    "title": "Rohit Anand Das vs State Of Odisha on 12 December, 2025",
+    "url": "https://indiankanoon.org/doc/146933179/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "165750198",
+    "title": "Whatsapp Llc vs Competition Commission Of India on 4 November, 2025",
+    "url": "https://indiankanoon.org/doc/165750198/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "45959645",
+    "title": "CONT.CAS(C) 1397/2023 on 21 September, 2024",
+    "url": "https://indiankanoon.org/doc/45959645/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "188337328",
+    "title": "Siddharth Sahib Singh vs Apex Council Of Ddca on 10 July, 2023",
+    "url": "https://indiankanoon.org/doc/188337328/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "186919937",
+    "title": "Deepa M vs Satlinks & Anr. on 10 April, 2023",
+    "url": "https://indiankanoon.org/doc/186919937/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "37875632",
+    "title": "Karmanya Singh Sareen vs Union Of India on 1 February, 2023",
+    "url": "https://indiankanoon.org/doc/37875632/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:48"
+ },
+ "10": {
+  "seen": [
+   "11937995",
+   "145376237",
+   "145802792",
+   "148982795",
+   "15252362",
+   "161926813",
+   "166780144",
+   "170612638",
+   "177813663",
+   "181334594",
+   "198235264",
+   "2808268",
+   "2836459",
+   "53969485",
+   "7577994",
+   "96792038"
+  ],
+  "results": [
+   {
+    "doc_id": "15252362",
+    "title": "Rajnish Verma vs Idfc First Bank Ltd. on 17 July, 2026",
+    "url": "https://indiankanoon.org/doc/15252362/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "181334594",
+    "title": "Pankaj Sinha vs Hdfc Bank Through The Managing ... on 24 March, 2026",
+    "url": "https://indiankanoon.org/doc/181334594/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "11937995",
+    "title": "Aawesh Dahiya vs Tulsiani Constructions And Dev. Ltd. on 23 July, 2025",
+    "url": "https://indiankanoon.org/doc/11937995/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "145376237",
+    "title": "Rutu Mihir Panchal vs Union Of India on 29 April, 2025",
+    "url": "https://indiankanoon.org/doc/145376237/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "161926813",
+    "title": "Jatin Kumar Verma vs Sumit Garg & Anr. on 20 May, 2024",
+    "url": "https://indiankanoon.org/doc/161926813/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "166780144",
+    "title": "Deepak Joshi & Anr. vs R.P. Memorial Hospital & Ors. on 13 March, 2024",
+    "url": "https://indiankanoon.org/doc/166780144/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "2808268",
+    "title": "M/S. Aliens Developers (P) Ltd. vs Sasank Loka on 1 December, 2023",
+    "url": "https://indiankanoon.org/doc/2808268/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "145802792",
+    "title": "Mr. Prashant Singh vs M/S Jaiorakash Associates Ltd. on 28 November, 2023",
+    "url": "https://indiankanoon.org/doc/145802792/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "96792038",
+    "title": "Dipanwita Paul vs Anik Industries Ltd. on 4 May, 2023",
+    "url": "https://indiankanoon.org/doc/96792038/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "7577994",
+    "title": "Anita Sharma vs Icici Lombard General Insurance ... on 20 February, 2023",
+    "url": "https://indiankanoon.org/doc/7577994/",
+    "source": "",
+    "new": true
+   }
+  ],
+  "last_checked": "2026-12-22T12:48"
+ },
+ "11": {
+  "seen": [
+   "106244426",
+   "114428718",
+   "13129916",
+   "132524856",
+   "137712759",
+   "137773018",
+   "148198364",
+   "161527418",
+   "166227872",
+   "183821527",
+   "199314842",
+   "64969644",
+   "6852380",
+   "75783520",
+   "76778208",
+   "84422685"
+  ],
+  "results": [
+   {
+    "doc_id": "114428718",
+    "title": "Rajib Biswas vs Unknown on 9 November, 2026",
+    "url": "https://indiankanoon.org/doc/114428718/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "161527418",
+    "title": "CRM (A)/3023/2026 on 24 September, 2026",
+    "url": "https://indiankanoon.org/doc/161527418/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "166227872",
+    "title": "Ajay Kumar Chaudhary vs The State Of Bihar on 16 September, 2026",
+    "url": "https://indiankanoon.org/doc/166227872/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "76778208",
+    "title": "Meena Devi And Another vs State Of U.P. And Another on 15 September, 2026",
+    "url": "https://indiankanoon.org/doc/76778208/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "132524856",
+    "title": "Kadir Sekh @ Kadir Sk & Anr vs The State Of West Bengal on 11 September, 2026",
+    "url": "https://indiankanoon.org/doc/132524856/",
+    "source": "",
+    "new": false
+   },
+   {
+    "doc_id": "199314842",
+    "title": "Mukesh Kushwaha vs The State Of Madhya Pradesh on 14 July, 2026",
+    "url": "https://indiankanoon.org/doc/199314842/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "137712759",
+    "title": "Pawan Khera vs State Of Assam on 30 April, 2026",
+    "url": "https://indiankanoon.org/doc/137712759/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "137773018",
+    "title": "Kuldeep Goyal vs Joint Commissioner Preventive, ... on 28 April, 2026",
+    "url": "https://indiankanoon.org/doc/137773018/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "75783520",
+    "title": "Abdullah Arif Ansari vs State Of Gujarat on 24 April, 2026",
+    "url": "https://indiankanoon.org/doc/75783520/",
+    "source": "",
+    "new": true
+   },
+   {
+    "doc_id": "64969644",
+    "title": "Hitesh Rathore vs The State Of Madhya Pradesh on 22 April, 2026",
+    "url": "https://indiankanoon.org/doc/64969644/",
+    "source": "",
+    "new": false
+   }
+  ],
+  "last_checked": "2026-12-22T12:49"
  }
 }
