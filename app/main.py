@@ -1,3 +1,5 @@
+import threading
+from contextlib import asynccontextmanager
 from pathlib import Path
 
 import anthropic
@@ -5,15 +7,28 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import engine, library, scraper, statutes, updates  # noqa: E402
+from . import answers, autoimport, engine, issues, lawchanges, library, research, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-app = FastAPI(title="Justifi Verify")
+
+
+@asynccontextmanager
+async def lifespan(_app):
+    autoimport.start_background()
+    yield
+
+
+app = FastAPI(title="Justifi Verify", lifespan=lifespan)
+# Other host names are refused, so a web page can't reach this app by pointing its own domain at this computer.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
+
+
 @app.middleware("http")
 async def same_origin_only(request, call_next):
     """CSRF guard: changes must come from this app's own page (custom header forces a CORS preflight,
@@ -33,7 +48,53 @@ class VerifyIn(BaseModel):
 
 @app.get("/")
 def home():
-    return FileResponse(ROOT / "static" / "index.html")
+    return FileResponse(ROOT / "static" / "index.html", headers={"Cache-Control": "no-cache"})  # else browsers keep an old page after an update
+
+
+class QuestionIn(BaseModel):
+    question: str
+
+
+@app.post("/api/research")
+def research_start(body: QuestionIn):
+    q = body.question.strip()
+    if len(q) < 15:
+        raise HTTPException(400, "Write the question in a full sentence, with the key facts.")
+    if len(q) > 6000:
+        raise HTTPException(400, "Please shorten the question to under 6,000 characters.")
+    return {"id": research.start(q)}
+
+
+@app.get("/api/research/{job_id}")
+def research_status(job_id: str):
+    job = research.job(job_id)
+    if not job:
+        raise HTTPException(404, "That answer is no longer available. Please ask again.")
+    return job
+
+
+@app.post("/api/passages")
+def saved_passages(body: QuestionIn):
+    return research.passages_only(body.question[:6000])
+
+
+@app.get("/api/answers")
+def saved_answers():
+    return answers.listing()
+
+
+@app.get("/api/answers/{answer_id}")
+def saved_answer(answer_id: str):
+    a = answers.get(answer_id)
+    if not a:
+        raise HTTPException(404, "That saved answer no longer exists.")
+    return a
+
+
+@app.delete("/api/answers/{answer_id}")
+def remove_answer(answer_id: str):
+    answers.remove(answer_id)
+    return {"ok": True}
 
 
 @app.post("/api/verify")
@@ -98,7 +159,7 @@ def delete_source(doc_id: str):
 
 @app.get("/api/laws")
 def laws():
-    return statutes.table()
+    return {"checked": statutes.table(), **lawchanges.listing()}
 
 
 @app.get("/api/sample")
@@ -106,9 +167,33 @@ def sample():
     return {"answer": (ROOT / "samples" / "sample_answer.txt").read_text(encoding="utf-8")}
 
 
+@app.get("/api/autoimport")
+def autoimport_status():
+    return autoimport.status()
+
+
+@app.post("/api/autoimport")
+def autoimport_now():
+    threading.Thread(target=autoimport.run_once, daemon=True).start()
+    return {"ok": True}
+
+
 @app.get("/api/updates")
 def updates_overview():
     return updates.overview()
+
+
+class TopicIn(BaseModel):
+    topic: str
+
+
+@app.post("/api/topics")
+def add_topic(body: TopicIn):
+    if not 5 <= len(body.topic.strip()) <= 200:
+        raise HTTPException(400, "Describe the topic in 5 to 200 characters.")
+    topic = issues.add(body.topic.strip())
+    threading.Thread(target=autoimport.import_topic, args=(topic,), daemon=True).start()
+    return topic
 
 
 @app.post("/api/updates/{issue_id}")
@@ -118,9 +203,5 @@ def updates_check(issue_id: int):
         return updates.check(issue_id)
     except StopIteration:
         raise HTTPException(404, "No such issue.")
-    except httpx.HTTPStatusError as e:
-        code = e.response.status_code
-        raise HTTPException(503 if code == 429 else 502,
-                            "The source site is rate-limiting us. Try again in a minute." if code == 429 else f"Source site error {code}.")
-    except httpx.HTTPError:
-        raise HTTPException(503, "Could not reach the source site.")
+    except (httpx.HTTPError, anthropic.APIError, ValueError) as e:
+        raise HTTPException(502, research.explain(e))

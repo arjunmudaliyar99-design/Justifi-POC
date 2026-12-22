@@ -1,12 +1,16 @@
 """Verification pipeline: extract claims (AI) -> check them (code) -> rewrite (AI, verified facts only)."""
+import logging
 import os
 from datetime import date
 from typing import Literal
 
 import anthropic
+import httpx
 from pydantic import BaseModel
 
-from . import library, statutes
+from . import autoimport, library, statutes
+
+log = logging.getLogger(__name__)
 
 MODEL = os.getenv("JUSTIFI_MODEL", "claude-haiku-5-5")
 EFFORT = os.getenv("JUSTIFI_EFFORT", "high")
@@ -166,9 +170,20 @@ def rewrite(answer: str, checks: dict) -> CleanAnswer:
     return r.parsed_output
 
 
+def import_missing_cases(ex: Extraction, limit: int = 3) -> None:
+    """Look up cited cases the library lacks. A failed lookup just leaves the case "Not verified"."""
+    missing = [c for c in ex.cases if not library.find_case(c.name, c.citation)]
+    for c in missing[:limit]:
+        try:
+            autoimport.import_cited(c.name, c.citation)
+        except (httpx.HTTPError, ValueError) as e:
+            log.warning("Lookup failed for %s: %s", c.name, e)
+
+
 def run(answer: str, today: date | None = None) -> dict:
     today = today or date.today()
     ex = extract(answer)
+    import_missing_cases(ex)
     checks = check(ex, today)
     clean = rewrite(answer, checks)
     return {"question": ex.question, "model": MODEL, **checks, "clean": clean.model_dump()}
