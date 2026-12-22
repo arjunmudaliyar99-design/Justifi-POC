@@ -18,13 +18,14 @@ def _save(s: dict) -> None:
 
 def overview() -> list[dict]:
     state, lib = _load(), library.listing()
+    have = {d["url"] for d in lib}
     out = []
     for i in issues.every():
         st = state.get(str(i["id"]), {})
         out.append({"id": i["id"], "title": i["title"], "topic": i["topic"],
                     "in_library": sum(d.get("issue") == i["id"] for d in lib),
                     "last_checked": st.get("last_checked"),
-                    "results": [r | {"imported": library.has_url(r["url"])} for r in st.get("results", [])]})
+                    "results": [r | {"imported": r["url"] in have} for r in st.get("results", [])]})
     return out
 
 
