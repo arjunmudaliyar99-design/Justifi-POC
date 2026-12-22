@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
@@ -24,6 +25,8 @@ async def lifespan(_app):
 
 
 app = FastAPI(title="Justifi Verify", lifespan=lifespan)
+# Other host names are refused, so a web page can't reach this app by pointing its own domain at this computer.
+app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
 
 
 @app.middleware("http")

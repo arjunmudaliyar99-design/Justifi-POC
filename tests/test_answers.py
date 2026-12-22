@@ -53,3 +53,11 @@ def test_new_question_without_credit_still_finds_saved_passages(monkeypatch):
     monkeypatch.setattr(research.library, "documents", lambda: docs)
     found = research.passages_only("tenant did not deposit rent")
     assert [(p["doc"], p["n"]) for p in found] == [("Rent case", "4")]
+
+
+def test_requests_for_another_host_name_are_refused():
+    from fastapi.testclient import TestClient
+    from app.main import app
+    c = TestClient(app)
+    assert c.get("/api/answers", headers={"host": "evil.example"}).status_code == 400
+    assert c.get("/api/answers", headers={"host": "localhost:8000"}).status_code == 200
