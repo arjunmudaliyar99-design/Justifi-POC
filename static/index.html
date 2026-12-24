@@ -168,7 +168,7 @@ textarea{resize:vertical;line-height:1.5}
 .composer{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #dcd9cf;border-radius:22px;padding:8px 8px 8px 18px;box-shadow:0 4px 18px rgba(26,35,41,.07)}.composer:focus-within{border-color:#9fb0d6;box-shadow:0 4px 22px rgba(26,35,41,.13)}
 #more-q{flex:1;min-width:0;border:0;outline:0;padding:7px 0;height:42px;max-height:220px;resize:none;background:none}
 #more-ask{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--navy);color:#fff;cursor:pointer;display:grid;place-items:center}#more-ask:hover{background:#24365f}#more-ask:disabled{opacity:.35;cursor:default}
-#more-state{margin:10px 0 0;text-align:center}
+.ask{position:sticky;bottom:0;z-index:2;padding:18px 20px 14px;background:linear-gradient(transparent,var(--sheet) 18px)}.ask .err{margin:0 0 10px}
 
 /* Proof */
 .proof{position:sticky;top:calc(var(--bar) + 16px);height:calc(100vh - var(--bar) - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
@@ -431,10 +431,7 @@ function showAnswer(a){
    ${t.points.length?`<ul>${t.points.map(x=>`<li>${esc(x.text)}<div>${x.sources.length?[...new Map(once(x.sources).map(s=>[named(s.doc).name.replace(/\W/g,"").toLowerCase(),s])).values()].map(s=>btn(add(s),"name",esc(named(s.doc).name))).join(" "):'<span class="confirm">No source found. Confirm this.</span>'}</div></li>`).join("")}</ul>`:""}
    ${t.warnings.length||t.check.length?`<h3>Check before relying on this</h3>${plain([...t.warnings,...t.check])}`:""}</div></div>`;
   if(a.id)parts.push(["Ask more about this answer","Ask more",`<div id="turns">${(a.chat||[]).map(drawTurn).join("")}</div>
-   <div class="noprint"><div class="starters">${["What is the other side’s strongest argument?","Which documents and evidence do I need?","Draft a short note to the client"].map(x=>`<button>${x}</button>`).join("")}</div>
-   <div class="composer"><textarea id="more-q" rows="1" aria-label="Follow-up question" placeholder="Ask a follow-up"></textarea>
-   <button id="more-ask" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div>
-   <p class="small" id="more-state">Saved with this answer. Leave out client names.</p><div id="more-err"></div></div>`]);
+   <div class="noprint"><p class="small">Replies are saved with this answer. Leave out client names.</p><div class="starters">${["What is the other side’s strongest argument?","Which documents and evidence do I need?","Draft a short note to the client"].map(x=>`<button>${x}</button>`).join("")}</div></div>`]);
 
   $("#qhead").innerHTML=`<div><h1 class="cut" id="qtext">${esc(a.question)}</h1><button class="quiet noprint hidden" id="more" style="padding-left:0">Show full question</button></div>
    <div class="tools"><button class="btn" id="copyNote">Copy as note</button>${a.id?`<a class="btn ghost" href="#p${parts.length-1}">Ask more</a>`:""}<button class="btn ghost" id="print">Print or save PDF</button><button class="btn ghost" id="new">New question</button></div>`;
@@ -442,6 +439,8 @@ function showAnswer(a){
    <div class="doc">${a.draft?`<p class="note">This is a draft by a backup model, from saved judgments only. Write a new answer before relying on it.</p>`:""}
    ${a.warnings.length?`<p class="note">${a.warnings.map(esc).join("<br>")}</p>`:""}
    ${parts.map((p,i)=>`<section id="p${i}"><h2>${p[0]}</h2>${p[2]}</section>`).join("")}</div>
+   ${a.id?`<div class="ask noprint"><div id="more-err"></div><div class="composer"><textarea id="more-q" rows="1" aria-label="Follow-up question" placeholder="Ask a follow-up"></textarea>
+   <button id="more-ask" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div></div>`:""}
    <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>. <button class="quiet noprint" id="again">Write a new answer</button></div>`;
   $("#askBox").classList.add("hidden");$("#savedCard").classList.add("hidden");$("#qhead").classList.remove("hidden");$("#ans").classList.remove("hidden");look();
   const qt=$("#qtext"),more=$("#more");more.classList.toggle("hidden",qt.scrollHeight<=qt.clientHeight+2);
