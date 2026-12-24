@@ -355,7 +355,7 @@ async function showProof(k){
     const pg=p&&p.kind==="pdf"?p.pages:null, src=link(p&&p.source_url||c.url);
     const where=pg?`${esc(p.label)} · page ${pg.map(x=>x.page).join(" and ")} of ${pg[0].of}`:p?esc(p.label):"Finding the exact words…";
     $("#proof").innerHTML=`<header><b>${c.n}. ${esc(c.doc)}</b><span class="small">${c.court?esc(c.court)+" · ":""}${where}</span>${note?`<div class="small" role="status">${note}</div>`:""}<button class="x" aria-label="Close proof">×</button></header>
-     <div class="view" tabindex="0">${pg?pg.map(x=>`<img src="${esc(x.image)}" alt="Page ${x.page} of the court copy with the cited words highlighted">`).join(""):p&&p.parts?`<div class="txt">${p.parts.map(x=>x.mark?`<mark>${esc(x.text)}</mark>`:esc(x.text)).join("")}</div>`:""}</div>
+     <div class="view" tabindex="0">${pg?pg.map(x=>`<img src="${esc(x.image)}" alt="Page ${x.page} of the court copy with the cited words highlighted">`).join(""):p&&p.parts?`<div class="txt">${p.parts.map(x=>x.mark?`<mark>${esc(x.text)}</mark>`:esc(x.text)).join("")}</div>`:p?`<div class="txt">The exact paragraph was not recorded for this point. Please check it in the full source.</div>`:""}</div>
      <footer><button class="btn ghost" data-go="-1" ${k<1?"disabled":""}>‹ Previous</button><button class="btn ghost" data-go="1" ${k>=CITES.length-1?"disabled":""}>Next ›</button>
      ${src?`<a href="${src}${pg&&/\.pdf$/i.test(src)?"#page="+pg[0].page:""}" target="_blank" rel="noopener">Full source ↗</a>`:via(c.url)?`<a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>`:""}</footer>`;
     $("#proof .x").onclick=closeProof;
