@@ -263,3 +263,38 @@ def test_an_instruction_before_a_case_name_gives_no_false_warning(lead):
     draft = lambda step: research.Draft(short_answer="", plain_summary=[], law=[], authorities=[], application=[], risks=[], next_steps=[step], gaps=[])  # noqa: E731
     assert research.assemble(draft(f"{lead} Rajnesh v Neha for the affidavit."), [p])["warnings"] == []
     assert len(research.assemble(draft(f"{lead} Invented v Imaginary for this."), [p])["warnings"]) == 1
+
+
+def test_a_sentence_ending_before_a_case_name_gives_no_false_warning():
+    p = P[0] | {"id": "P1", "doc": "Js Steel Co Ltd vs Amod Stampings Pvt Ltd on 20 April, 2026", "text": "Held so."}
+    draft = lambda text: research.Draft(short_answer=text, plain_summary=[], law=[], authorities=[], application=[], risks=[], next_steps=[], gaps=[])  # noqa: E731
+    assert research.assemble(draft("This follows the Code. J.S. Steel v. Amod Stampings held so."), [p])["warnings"] == []
+    w = research.assemble(draft("This follows the Code. Invented Traders v. Imaginary Mills held so."), [p])["warnings"]
+    assert len(w) == 1 and w[0].startswith("Invented Traders v.")
+
+
+def test_a_sentence_starting_after_a_case_name_gives_no_false_warning():
+    p = P[0] | {"id": "P1", "doc": "Oriental Insurance Co vs Prithvi Raj on 24 January, 2008", "text": "Held so."}
+    draft = lambda text: research.Draft(short_answer=text, plain_summary=[], law=[], authorities=[], application=[], risks=[], next_steps=[], gaps=[])  # noqa: E731
+    assert research.assemble(draft("See Oriental Insurance v. Prithvi Raj. Swaran Singh is older."), [p])["warnings"] == []
+    w = research.assemble(draft("See Oriental Insurance v. Smt. Invented Person. Swaran Singh is older."), [p])["warnings"]
+    assert w[0].startswith("Oriental Insurance v. Smt. Invented Person is")
+
+
+def test_a_schedule_the_question_asks_about_is_always_read():
+    para = lambda t: {"n": "", "text": t}  # noqa: E731
+    act = {"title": "THE DATA PROTECTION ACT, 2023", "url": "act", "paragraphs": [para(f"{n}. Consent of the platform for data. Penalties are in the Schedule.") for n in range(1, 60)]
+           + [para("Schedule: Sl. No. 1. May extend to fifty crore rupees.")]}
+    other = {"title": "The Mines Act, 1952", "url": "mines", "paragraphs": [para("Schedule: Sl. No. 1. Pits.")]}
+    q = "What consent must a platform get under the Data Protection Act, 2023"
+    texts = " ".join(p["text"] for p in research.retrieve(q + " and what are the penalties under the Schedule?", [act, other]))
+    assert "fifty crore" in texts
+
+
+def test_a_section_found_for_the_question_is_read_whole():
+    para = lambda t: {"n": "", "text": t}  # noqa: E731
+    sec = {"title": "Section 6 in THE DATA ACT, 2023", "url": "s6", "paragraphs": [para(f"({n}) Consent rule number {n}.") for n in range(1, 8)]}
+    long = {"title": "Section 2 in THE DATA ACT, 2023", "url": "s2", "paragraphs": [para(f"({n}) Consent means this. " + "x " * 900) for n in range(1, 12)]}
+    crowd = [{"title": f"A{n} vs B", "url": f"c{n}", "paragraphs": [para("Consent, consent, consent.")]} for n in range(80)]
+    got = [p["url"] for p in research.retrieve("consent", [sec, long, *crowd], must=["s6", "s2"])]
+    assert got.count("s6") == 7 and got.count("s2") < 11

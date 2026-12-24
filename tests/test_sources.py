@@ -49,7 +49,7 @@ def test_only_real_pdfs_count_as_court_copies(monkeypatch, body, want):
 
 
 def test_vaquill_search(monkeypatch):
-    seen = reply(monkeypatch, vaquill, {"data": [{"caseId": "x1", "title": "A v. B", "court": {"name": "Supreme Court of India"},
+    seen = reply(monkeypatch, vaquill, {"count": 1, "results": [{"caseId": "x1", "title": "A v. B", "court": {"name": "Supreme Court of India"},
                                                   "decisionDate": "2003-09-23", "snippet": "Held that  the\nlicence expired."}]})
     assert vaquill.search("licence") == [{"title": "A v. B", "court": "Supreme Court of India", "date": "2003-09-23",
                                           "text": "Held that the licence expired.", "url": "vaquill:x1"}]
@@ -66,3 +66,9 @@ def test_errors_do_not_carry_the_key(monkeypatch):
     with pytest.raises(httpx.HTTPError) as e:
         vaquill.search("licence")
     assert "vq-secret" not in str(e.value)
+
+
+def test_an_unexpected_vaquill_reply_is_an_error_not_an_empty_result(monkeypatch):
+    reply(monkeypatch, vaquill, {"something": []})
+    with pytest.raises(KeyError):
+        vaquill.search("q")

@@ -30,6 +30,12 @@ def test_same_question_keeps_only_the_newest_answer():
     assert answers.get(answers.listing()[0]["id"])["short_answer"] == "NEW"
 
 
+def test_list_says_which_answers_are_drafts():
+    answers.save(RESULT)
+    answers.save(RESULT | {"question": "Another?", "draft": True})
+    assert [r["draft"] for r in answers.listing()] == [True, False]
+
+
 def test_answer_can_be_removed():
     i = answers.save(RESULT)
     answers.remove(i)

@@ -26,7 +26,7 @@ def save(result: dict, saved: str = "") -> str:
 
 
 def listing() -> list[dict]:
-    return [{"id": r["id"], "saved": r["saved"], "question": r["result"]["question"]} for r in store.read(DATA, [])]
+    return [{"id": r["id"], "saved": r["saved"], "question": r["result"]["question"], "draft": bool(r["result"].get("draft"))} for r in store.read(DATA, [])]
 
 
 def get(answer_id: str) -> dict | None:

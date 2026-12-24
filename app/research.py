@@ -85,8 +85,14 @@ def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
     def score(c, n):
         return sum(idf[t] * c[t] * 2.2 / (c[t] + 1.2 * (.25 + .75 * n / avg)) for t in q if t in c)
 
+    def asked_schedule(d, p):
+        """The Schedule of an Act named in the question: a table of amounts that a word search ranks too low."""
+        name = {t for t in _terms(d["title"]) if not t.isdigit()}
+        return p["text"].startswith("Schedule") and not d["title"].startswith("Section") and name and name <= words
+
+    words = set(_terms(query)) if re.search(r"\bschedule\b", query, re.I) else set()
     ranked = sorted(((score(c, n), i) for i, (_, _, c, n) in enumerate(rows)), reverse=True)
-    chosen, per_doc = [], Counter()
+    chosen, per_doc = [i for i, (d, p, *_) in enumerate(rows) if words and asked_schedule(d, p)][:3], Counter()
     for floor in (True, False):
         for s, i in ranked:
             url = rows[i][0].get("url") or rows[i][0]["title"]
@@ -95,6 +101,8 @@ def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
                 continue
             chosen.append(i)
             per_doc[url] += 1
+    short = {d["url"] for d in docs if d.get("url") in must and d["title"].startswith("Section ") and sum(len(p["text"]) for p in d["paragraphs"]) <= 6000}
+    chosen += [i for i, (d, *_) in enumerate(rows) if d.get("url") in short and i not in chosen]  # a short section is read whole
     best = {i: s for s, i in ranked}
     chosen.sort(key=lambda i: -best[i])
     out = []
@@ -320,6 +328,8 @@ def assemble(d: Draft, passages: list[dict]) -> dict:
     seen, warnings = set(), []
     for m in CASE.finditer(prose):
         name = " ".join(m.group(0).split()).strip(" .,;")
+        name = re.sub(r"^.*\b(?!Corp|Bros|Assn|Engg|Shri)[A-Z][a-z]{3,}\.\s+(?=\S.* v)", "", name)  # the end of the sentence before
+        name = re.sub(r"( v.*?\b(?!Smt|Shri|Sri|Mrs|Prof|Mohd|Govt|Addl|Asst|Dist)[A-Z][a-z]{2,})\.\s+[A-Z].*$", r"\1", name)  # and the start of the next
         name = re.sub(r"^(?:(?:See|In|Under|Following|Per|The|And|But|While|As|On|Both|Also|Cite|Citing|Rely|Relying|Read|Apply|Applying|Use|Using|Follow|"
                       r"Quote|Compare|Distinguish|Distinguishing|Check|Get|Obtain|Refer|to|on)\s+)+", "", name)
         words = [w for side in library.party_words(name) for w in side]

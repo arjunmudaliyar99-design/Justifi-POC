@@ -121,7 +121,7 @@ def check(ex: Extraction, today: date) -> dict:
     score = round(100 * (counts["ok"] + 0.5 * counts["warning"]) / total)
     blockers = counts["outdated"] + counts["unverified"]
     return {"findings": findings, "counts": counts, "score": score,
-            "verdict": "Ready for advocate review" if blockers == 0 else f"{blockers} issue(s) block publication",
+            "verdict": "Ready for advocate review" if blockers == 0 else f"{blockers} point{'s' if blockers > 1 else ''} to fix before using this",
             "event_date": ev.isoformat() if ev else None}
 
 

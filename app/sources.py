@@ -39,7 +39,8 @@ PROMPT = """You plan legal research for an Indian advocate. Do not answer the qu
 
 - searches: 4 keyword searches, 3 to 7 words each, in the words a judge would use. Each one covers a different part of the question,
   including the other side's best argument. Put an exact legal phrase in double quotes only when judges always use it.
-- sections: up to 5 provisions that decide the question, written like "section 24 Maharashtra Rent Control Act". Give the law in force
+- sections: up to 8 provisions that decide the question, written like "section 24 Maharashtra Rent Control Act". Start with every
+  section the question names. If it asks about a Schedule, include "Schedule" with the name of the Act. Give the law in force
   now and, if the facts fall under an older law, that one too.
 - cases: up to 6 leading judgments on these points, Supreme Court first, written like "Arnesh Kumar v. State of Bihar".
   They will be looked up, so include only ones you are confident exist.
@@ -89,7 +90,7 @@ def find(p: Plan, show=lambda found: None) -> dict:
             return []
 
     k = lambda q: ("Indian Kanoon", kanoon, q)  # noqa: E731
-    searches, sections, cases = p.searches[:4], p.sections[:5], [c for c in p.cases[:6] if _names(c)]
+    searches, sections, cases = p.searches[:4], p.sections[:8], [c for c in p.cases[:6] if _names(c)]
     courts = f"supremecourt,{p.high_court}" if p.high_court else "judgments"
     jobs = [k(f"{s} doctypes: {courts}") for s in searches] + [k(f"{s} doctypes: laws") for s in sections] \
         + [k(f"title: {_names(c)}") for c in cases]

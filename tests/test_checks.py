@@ -93,7 +93,7 @@ def test_check_step_on_planted_errors():
     r = engine.check(ex, TODAY)
     st = [f["status"] for f in r["findings"]]
     assert st == ["outdated", "outdated", "ok", "unverified", "ok", "warning"]
-    assert r["verdict"] == "3 issue(s) block publication"
+    assert r["verdict"] == "3 points to fix before using this"
 
 
 # ---------- Security ----------

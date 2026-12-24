@@ -25,4 +25,4 @@ def search(query: str, limit: int = 8) -> list[dict]:
     r.raise_for_status()
     return [{"title": d.get("title") or "", "court": (d.get("court") or {}).get("name", ""), "date": d.get("decisionDate") or "",
              "text": " ".join((d.get("snippet") or "").split()), "url": f"vaquill:{d['caseId']}"}
-            for d in r.json().get("data") or [] if d.get("caseId")]
+            for d in r.json()["results"] if d.get("caseId")]
