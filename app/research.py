@@ -40,29 +40,41 @@ def _terms(text: str) -> list[str]:
     return [w[:-1] if len(w) > 4 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
 
 
-_counted: dict[str, list[tuple[Counter, int]]] = {}  # library document id -> the words of each paragraph
+_counted: dict[str, tuple[int, list[tuple[dict, Counter, int]]]] = {}  # document id -> its passages with their words counted
 
 
-def _counts(d: dict) -> list[tuple[Counter, int]]:
-    """Word counts per paragraph, kept in memory because a saved document never changes."""
-    key = d.get("id")
-    got = _counted.get(key) if key else None
-    if got is None or len(got) != len(d["paragraphs"]):
-        got = [(c := Counter(_terms(p["text"])), c.total()) for p in d["paragraphs"]]
-        if key:
-            _counted[key] = got
+def _split(text: str) -> list[str]:
+    """Cut a long paragraph into passages, at the end of a sentence if possible. Joined together they are the same text."""
+    out = []
+    while len(text) > PASSAGE_CHARS:
+        part = text[:PASSAGE_CHARS]
+        cut = max(part.rfind(x) + len(x) for x in (". ", "; ", "\n")) if re.search(r"[.;] |\n", part[PASSAGE_CHARS // 2:]) else part.rfind(" ") + 1
+        cut = cut or PASSAGE_CHARS
+        out.append(text[:cut])
+        text = text[cut:]
+    return out + [text] if text else out
+
+
+def _passages(d: dict) -> list[tuple[dict, Counter, int]]:
+    """The document's passages and their word counts, kept in memory because a saved document never changes."""
+    key, size = d.get("id"), len(d["paragraphs"])
+    if key and _counted.get(key, (None,))[0] == size:
+        return _counted[key][1]
+    got = [(p | {"text": t}, c := Counter(_terms(t)), c.total()) for p in d["paragraphs"] for t in _split(p["text"])]
+    if key:
+        _counted[key] = (size, got)
     return got
 
 
 def warm_up() -> None:
     """Read the library once at start, so the first question is as quick as the rest."""
     for d in library.documents():
-        _counts(d)
+        _passages(d)
 
 
 def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
     """Best passages by BM25. Every document in `must` (just found for this question) gets at least two."""
-    rows = [(d, p, c, n) for d in docs for p, (c, n) in zip(d["paragraphs"], _counts(d))]
+    rows = [(d, p, c, n) for d in docs for p, c, n in _passages(d)]
     if not rows:
         return []
     q = set(_terms(query))
@@ -90,7 +102,21 @@ def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
         d, p, *_ = rows[i]
         url = d.get("url", "")
         out.append({"id": f"P{k}", "doc": d["title"], "court": d.get("court", ""), "n": p["n"],
-                    "url": f"{url}#{p['anchor']}" if url and p.get("anchor") else url, "text": p["text"][:PASSAGE_CHARS]})
+                    "url": f"{url}#{p['anchor']}" if url and p.get("anchor") else url, "text": p["text"]})
+    return out
+
+
+def described(names: list[str], query: str, docs: list[dict], have: list[dict]) -> list[dict]:
+    """Up to two passages for each ruling we could not get, in which another judgment states what it held."""
+    out, seen = [], {p["text"] for p in have}
+    for name in names:
+        words = [w for side in library.party_words(name) for w in side]
+        some = [{k: v for k, v in d.items() if k != "id"} | {"paragraphs": ps} for d in docs  # no id: only whole documents are remembered
+                if (ps := [p for p, *_ in _passages(d) if len(p["text"]) > 250 and all(w in p["text"].lower() for w in words) and re.search(r"\b(held|holds|observed|laid down)\b", p["text"])
+                           and p["text"] not in seen])]
+        got = retrieve(query, some)[:2]
+        seen |= {p["text"] for p in got}
+        out += got
     return out
 
 
@@ -156,6 +182,8 @@ Fields:
 - plain_summary: 3 to 5 short lines a client with no legal training can follow.
 - law: the governing sections and tests, one point each, written like headnotes.
 - authorities: the 3 to 8 judgments that matter most, strongest first, preferring the Supreme Court and the High Court concerned.
+  A Supreme Court ruling that you only have as described in another judgment is still worth listing: cite that passage and
+  say "as recorded in" that judgment.
   Always list them here, each with its quote, even when `law` already cites them. Leave out sections of Acts.
 - application: the reasoning on these facts, step by step.
 - risks: the best arguments for the other side and what would change the outcome.
@@ -210,8 +238,9 @@ def tidy(text: str, passages: list[dict]) -> str:
     names = {p["id"]: re.sub(r" on \d{1,2} \w+,? \d{4}$", "", p["doc"]) for p in passages}
     text = re.sub(r"\s*[(\[](?:P\d+(?:\s*(?:,|and|&)\s*)?)+[)\]]", "", text)
     text = re.sub(r"\bP\d+\b", lambda m: names.get(m.group(0), m.group(0)), text)
-    text = re.sub(r"\b([Tt]he|[Tt]hese|[Tt]hose|[Nn]o|[Aa]ny) (?:numbered |supplied |provided )?passages\b", r"\1 sources", text)
-    text = re.sub(r"\b([Tt]he|[Nn]o|[Aa]ny) passage\b(?= (?:do|give|say|state|show|set|record|report|settle|mention)\w*)", r"\1 source", text)
+    text = re.sub(r"\bpassages\b", "sources", text)
+    text = re.sub(r"\b([Nn]o|[Aa]ny) passage\b", r"\1 source", text)
+    text = re.sub(r"\b([Tt]he) passage\b(?= (?:do|give|say|state|show|set|record|report|settle|mention)\w*)", r"\1 source", text)
     return text
 
 
@@ -339,9 +368,16 @@ def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
     p = sources.plan(question)
     progress("read")
     found = sources.find(p)
-    docs = library.documents()
-    passages = retrieve(" ".join([question, p.plain, *p.searches, *p.sections]), docs, must=found["urls"])
-    passages += [x | {"id": f"P{len(passages) + n}"} for n, x in enumerate(found["passages"], 1)]
+    docs, query = library.documents(), " ".join([question, p.plain, *p.searches, *p.sections])
+    passages = retrieve(query, docs, must=found["urls"])
+    whole = [{"doc": d["title"], "text": x["text"]} for d in docs if d.get("url") in found["urls"] for x in d["paragraphs"]]
+    more, missing = sources.follow(whole)
+    more = [u for u in more if u not in found["urls"]]
+    if more:
+        found["urls"] += more
+        docs = library.documents()
+        passages = retrieve(query, docs, must=found["urls"])
+    passages += [x | {"id": f"P{len(passages) + n}"} for n, x in enumerate(described(missing, query, docs, passages) + found["passages"], 1)]
     if not passages:
         raise WriteFailed("No usable sources were found for this question. Try rewording it.")
     by_url = {d.get("url"): d for d in docs}

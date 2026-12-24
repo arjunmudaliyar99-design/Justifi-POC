@@ -93,6 +93,10 @@ P = [{"id": "P15", "doc": "A vs B on 1 May, 2020", "court": "", "n": "", "url": 
     ("No passage gives a duration.", "No source gives a duration."),
     ("On the passages, quashing is strong.", "On the sources, quashing is strong."),
     ("None of these passages, or P3, decides it.", "None of these sources, or P3, decides it."),
+    ("It is not addressed in the saved passages.", "It is not addressed in the saved sources."),
+    ("No passage covers the standard, though passages indicate it.", "No source covers the standard, though sources indicate it."),
+    ("The easement is a right of passage over land.", "The easement is a right of passage over land."),
+    ("The passage of time does not cure it.", "The passage of time does not cure it."),
     ("Safe passage through the plot is a right.", "Safe passage through the plot is a right."),
 ])
 def test_internal_wording_never_reaches_the_reader(raw, clean):
@@ -154,3 +158,70 @@ def test_saved_answers_are_shown_without_internal_wording(tmp_path, monkeypatch)
     a = TestClient(app).get(f"/api/answers/{i}").json()
     assert (a["short_answer"], a["gaps"], a["law"][0]["text"]) == ("On the sources, yes.", ["The sources do not say."], "These sources agree.")
     assert a["authorities"][0] == {"doc": "A", "proposition": "On the sources, x.", "quote": quote, "text": quote}
+
+
+def says(doc, text):
+    return {"id": "P1", "doc": doc, "court": "", "n": "1", "url": "", "text": text}
+
+
+def test_a_case_several_judgments_rely_on_is_fetched(monkeypatch):
+    ps = [says("A vs B", "As held in Arunkumar H. Shah HUF v. Avon Arcade Premises Co-operative Society Limited, the order is summary."),
+          says("C vs D", "The Supreme Court in the case of Arunkumar H Shah HUF Vs Avon Arcade Premises Co-operative Society Ltd. held so."),
+          says("E vs F", "Reliance on Ram Lal v. Shyam Lal is misplaced.")]
+    asked = []
+    found = [hit("6", "Arunkumar H. Shah Huf vs Avon Arcade Premises on 1 May, 2020") | {"court": "Bombay High Court"},
+             hit("7", "Arunkumar H Shah Huf vs Avon Arcade Premises on 1 May, 2025") | {"court": "Supreme Court of India"}]
+    monkeypatch.setattr(kanoon, "search", lambda q: asked.append(q) or found)
+    assert sources.follow(ps) == ([f"{IK}/doc/7/"], [])  # the Supreme Court's own judgment, not the High Court's
+    assert len(asked) == 1 and "shah" in asked[0]  # a case only one judgment names is not looked up
+    assert [d["url"] for d in library.documents()] == [f"{IK}/doc/7/"]
+
+
+def test_a_case_already_read_is_not_looked_up_again(monkeypatch):
+    monkeypatch.setattr(kanoon, "search", lambda q: pytest.fail("already have it"))
+    t = "In Asha Rao v. Goa Housing it was held so."
+    assert sources.follow([says("Asha Rao vs Goa Housing on 1 May, 2020", "x"), says("C vs D", t), says("E vs F", t)]) == ([], [])
+
+
+def test_following_references_never_breaks_an_answer(monkeypatch):
+    def down(q):
+        raise httpx.ConnectError("down")
+    monkeypatch.setattr(kanoon, "search", down)
+    t = "In Asha Rao v. Goa Housing it was held so."
+    assert sources.follow([says("C vs D", t), says("E vs F", t)]) == ([], ["asha rao vs goa housing"])
+
+
+def test_daily_orders_are_not_taken_for_the_judgment(monkeypatch):
+    monkeypatch.setattr(kanoon, "search", lambda q: [hit("8") | {"court": "Supreme Court - Daily Orders"}])
+    t = "In Asha Rao v. Goa Housing it was held so."
+    urls, missing = sources.follow([says("C vs D", t), says("E vs F", t)])
+    assert urls == [] and len(missing) == 1 and library.documents() == []
+
+
+def test_passages_that_describe_an_unavailable_ruling_are_given_to_the_writer():
+    para = lambda n, t: {"n": n, "text": t, "anchor": f"p_{n}"}  # noqa: E731
+    docs = [{"id": "d1", "title": "C vs D", "court": "HC", "url": "u1", "paragraphs": [
+        para("1", "Counsel relied on Asha Rao v. Goa Housing. " + "It was argued at length. " * 12), para("2", "Unrelated costs."),
+        para("3", "The Supreme Court in Asha Rao v. Goa Housing held that the enquiry on title is summary. " + "Costs were reserved in the matter. " * 8)]}]
+    got = research.described(["asha rao vs goa housing"], "is the enquiry on title summary", docs, [])
+    assert got[0]["n"] == "3" and all(p["n"] != "2" for p in got)
+    assert research.described(["asha rao vs goa housing"], "is the enquiry on title summary", docs, got) == []  # never twice
+
+
+def test_the_middle_of_a_giant_paragraph_can_be_found():
+    filler = "The matter was adjourned to another day for want of time. " * 200
+    text = filler + "The easement of necessity survives the partition of land. " + filler
+    docs = [{"id": "big", "title": "A vs B", "url": "u", "paragraphs": [{"n": "4", "text": text, "anchor": "p_4"}]}]
+    best = research.retrieve("easement of necessity partition", docs)[0]
+    assert "easement of necessity survives the partition of land." in best["text"]
+    assert len(best["text"]) <= research.PASSAGE_CHARS and best["n"] == "4" and best["url"] == "u#p_4"
+    assert best["text"] in text  # still the source's exact words, so quotes can be checked
+
+
+def test_splitting_loses_nothing():
+    for t in ("Short.", "One. " * 900, "x" * 5000, "No stops here " * 400):
+        assert "".join(research._split(t)) == t and max(map(len, research._split(t))) <= research.PASSAGE_CHARS
+
+
+def test_a_judge_with_a_middle_initial_is_not_a_case():
+    assert sources.relied_on([says("A vs B", "Coram: Sandeep V. Marne, J."), says("C vs D", "Before Sandeep V. Marne, J.")]) == []

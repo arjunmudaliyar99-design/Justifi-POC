@@ -81,6 +81,7 @@ summary{cursor:pointer;font-weight:600;padding:6px 0}
 .cite:hover{background:#dde4f3}.cite[aria-pressed=true]{background:#ffe15a}
 .cite:focus-visible,.btn:focus-visible,.nav:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .proof{position:sticky;top:16px;height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
+.proof.hidden{display:none}
 .proof header{padding:14px 18px;border-bottom:1px solid var(--line)}.proof header b{display:block;padding-right:34px;overflow-wrap:anywhere}
 .proof .x{all:unset;cursor:pointer;position:absolute;right:10px;top:8px;width:32px;height:32px;text-align:center;line-height:32px;font-size:20px;border-radius:8px}
 .proof .x:hover{background:#eef1f8}.proof .x:focus-visible{outline:2px solid var(--gold)}
@@ -331,7 +332,7 @@ function showAnswer(a){
    ${a.warnings.length?`<div class="err">${a.warnings.map(esc).join("<br>")}</div>`:""}
    <p class="small">Select a number such as <span class="cite" style="cursor:default">1</span> to see the source beside the answer.</p>
    <div class="doc">${body}${refs.length?list:""}</div>
-   <p class="small" style="margin-top:14px">${a.judgments_read} sources read · ${quotes} quote(s) matched word for word · Model: ${esc(a.model)} · Needs advocate review. Not legal advice.</p>`;
+   <p class="small" style="margin-top:14px">${a.judgments_read} sources read · ${quotes} quote(s) matched word for word · Model: ${esc(a.model)} · Needs advocate review. Not legal advice.<br>Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a> · <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a></p>`;
   if(a.saved)$("#again").onclick=()=>{if(confirm("Write a new answer? It will replace this saved one."))askNew()};
   document.querySelectorAll("#ans [data-k]").forEach(b=>b.onclick=()=>showProof(+b.dataset.k));
   $("#ans").classList.remove("hidden");

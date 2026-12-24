@@ -146,3 +146,57 @@ def find(p: Plan) -> dict:
                 for v in extra if not any(_same(v["title"], v["date"][:4], h) for h in used)][:4]
     notes += [f"{n} could not be searched completely for this answer." for n in sorted(failed)]
     return {"urls": urls, "passages": passages, "notes": notes}
+
+
+_WORD = r"(?:[A-Z][\w.'’()&-]*|M/s\.?)"
+_CITED = re.compile(rf"({_WORD}(?: (?:{_WORD}|of|and|the|&)){{0,7}}),? (?:v\.?|[Vv]s\.?|V/[Ss]\.?|VERSUS|[Vv]ersus) ({_WORD}(?: (?:{_WORD}|of|and|the|&)){{0,7}})")
+_LEAD = re.compile(r"^(?:(?:In|The|See|Also|As|And|Reliance|Supreme|Court|Hon['’]ble|Apex|Case|Matter|of|in|the|and) )+")
+
+
+def _short(name: str) -> str:
+    """The first two telling words of each party. The database cuts long titles short, so later words may be missing."""
+    return " vs ".join(" ".join([w for w in side if len(w) > 2][:2]) for side in library.party_words(name))
+
+
+def relied_on(passages: list[dict]) -> list[str]:
+    """Cases that two or more of these judgments name, most often named first, leaving out those already here."""
+    named: dict[str, set] = {}
+    for p in passages:
+        for a, b in _CITED.findall(p["text"]):
+            named.setdefault((a, b), set()).add(p["doc"])
+    cases: dict[str, set] = {}
+    for (a, b), docs in named.items():
+        name = _short(f"{_LEAD.sub('', a)} vs {b}")
+        if len(sides := library.party_words(name)) == 2 and all(sides):
+            cases.setdefault(name, set()).update(docs)
+    titles = {p["doc"] for p in passages}
+    ranked = sorted((n for n in cases if len(cases[n]) > 1), key=lambda n: -len(cases[n]))
+    return [n for n in ranked[:10] if not any(library.same_parties(n, t) for t in titles)]
+
+
+def follow(passages: list[dict]) -> tuple[list[str], list[str]]:
+    """Fetch the Supreme Court cases these judgments rely on: (links, names we could not get).
+    A short ruling ranks low in search but matters most."""
+    names = relied_on(passages)[:3]
+    if not names or not kanoon.enabled():
+        return [], names
+
+    def fetch(name):
+        try:
+            h = max((h for h in kanoon.search(f"title: {_names(name)}") if h["court"] == "Supreme Court of India" and _same(name, "", h)),
+                    key=lambda h: h["cited_by"], default=None)
+            if not h or library.was_removed(IK.format(h["tid"])):
+                return None
+            url = IK.format(h["tid"])
+            return url, None if url in have else kanoon.document(h["tid"])
+        except (httpx.HTTPError, ValueError, KeyError) as e:
+            log.warning("Could not follow a reference: %s", type(e).__name__)
+
+    have = {d.get("url") for d in library.documents()}
+    with ThreadPoolExecutor(3) as pool:
+        tried = list(pool.map(fetch, names))
+    got = [x for x in tried if x]
+    library.add_many([{"title": d["title"], "court": d["court"], "year": d["year"], "text": d["text"], "blocks": d["blocks"], "url": u}
+                      for u, d in got if d])
+    now = {d.get("url") for d in library.documents()}
+    return [u for u, _ in got if u in now], [n for n, x in zip(names, tried) if not x or x[0] not in now]

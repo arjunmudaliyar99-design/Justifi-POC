@@ -1,14 +1,18 @@
 # Justifi Research (POC)
 
 Answers any Indian legal question from real sources (retrieval-augmented generation):
-1. **Search** court and legal sites with Claude's web search. Links come only from real results.
-2. **Read** the judgments and statutes into the source library. News sites are linked, not copied.
+1. **Plan** the research, then **search** Indian Kanoon and Vaquill through their official APIs. Answers never use web search.
+2. **Read** the best judgments and sections into the source library, and follow the Supreme Court cases they rely on.
 3. **Retrieve** the best passages (BM25) and **write** the answer from them.
 4. **Check** in code: quotes must match the source word for word, or they are dropped. Points with no source are marked.
+5. **Prove**: select a citation number to see the court's own page with the exact words highlighted, beside the answer. If the court
+   copy is not available, the paragraph is shown as text instead.
 
 Automatic, once a day while the app runs: new judgments for followed topics, and law changes. Each run uses API credit;
 set `JUSTIFI_AUTO_IMPORT=off` in `.env` to stop it. `JUSTIFI_ANSWER_MODEL` sets a stronger model for writing answers.
-Indian Kanoon's own search page blocks automated tools, so the app does not use it.
+Database keys go in `.env`: `INDIANKANOON_API_TOKEN` and `VAQUILL_API_KEY`. Without them the answer uses the saved library and says so.
+Both are paid per search. Keep the credits "Powered by IKanoon" and "Legal data by Vaquill AI" on the page. Vaquill needs a written
+agreement before its data is shown under another company's brand.
 
 Written answers are saved in `data/answers.json` (not in git) and reopen without using the API. If the Claude API is
 unavailable (for example, out of credit) and `OPENROUTER_API_KEY` is set in `.env`, a free OpenRouter model drafts the answer from
@@ -24,7 +28,7 @@ git clone https://github.com/arjunmudaliyar99-design/Justifi-POC.git
 cd Justifi-POC
 python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
-copy .env.example .env        # then open .env and paste your Anthropic API key
+copy .env.example .env        # then open .env and paste your keys
 ```
 Python 3.11+. Get a key at console.anthropic.com → API keys. **Never commit `.env`.**
 
@@ -32,7 +36,7 @@ Python 3.11+. Get a key at console.anthropic.com → API keys. **Never commit `.
 ```powershell
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
-Open http://127.0.0.1:8000 → type a question → **Get answer** (2 to 4 minutes).
+Open http://127.0.0.1:8000 → type a question → **Get answer** (about 1 to 1.5 minutes; the short answer appears first).
 
 ## Test
 ```powershell
@@ -46,8 +50,11 @@ Model and effort live in `.env` (`JUSTIFI_MODEL`, default `claude-haiku-5-5`; `J
 ## Code map
 | File | What it does |
 |---|---|
-| `app/research.py` | Answer pipeline: search, read, retrieve, write, check |
-| `app/websearch.py` | Web search limited to named legal sites |
+| `app/research.py` | Answer pipeline: retrieve, write, check |
+| `app/sources.py` | Research plan, database search, following cited cases |
+| `app/kanoon.py`, `app/vaquill.py` | Clients for the two legal databases |
+| `app/proof.py` | Highlighted court page or paragraph for a citation (cached in `data/proof/`) |
+| `app/websearch.py` | Web search for the daily import and law changes only |
 | `app/autoimport.py`, `app/lawchanges.py` | Daily import and law-change search |
 | `app/engine.py` | Pipeline: extract → check → rewrite; scoring |
 | `app/statutes.py` | Law-change table, procedural vs substantive date rule |

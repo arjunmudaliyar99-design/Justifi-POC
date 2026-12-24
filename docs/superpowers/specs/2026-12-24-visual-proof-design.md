@@ -1,6 +1,6 @@
 # Visual proof, focused sources, faster answers
 
-Status: waiting for Arjun's approval. Demo: Sunday 27 December 2026, 3 p.m. IST.
+Status: approved by Arjun on 24 December 2026 and built. Demo: Sunday 27 December 2026, 3 p.m. IST.
 
 ## Why
 Lawyers are not technical, and moving between screens adds load during complex research. Justifi wants the answer and
