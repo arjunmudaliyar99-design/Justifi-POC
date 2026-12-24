@@ -367,7 +367,7 @@ def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
     progress("search")
     p = sources.plan(question)
     progress("read")
-    found = sources.find(p)
+    found = sources.find(p, lambda f: progress("read", found=f))
     docs, query = library.documents(), " ".join([question, p.plain, *p.searches, *p.sections])
     passages = retrieve(query, docs, must=found["urls"])
     whole = [{"doc": d["title"], "text": x["text"]} for d in docs if d.get("url") in found["urls"] for x in d["paragraphs"]]

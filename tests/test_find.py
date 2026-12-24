@@ -115,7 +115,8 @@ def test_answer_never_searches_the_web(monkeypatch):
     r = research.full_answer("Can the owner evict?", lambda stage, **info: seen.append((stage, info)))
     assert r["short_answer"] == "Yes." and r["judgments_read"] == 1
     assert r["authorities"][0]["quote"] == "eviction followed"  # an empty list is asked for again
-    assert [s for s, _ in seen] == ["search", "read", "write"] and seen[2][1]["found"][0]["title"].startswith("Case 5")
+    assert [s for s, _ in seen] == ["search", "read", "read", "write"] and seen[2][1]["found"]  # shown while reading
+    assert seen[3][1]["found"][0]["title"].startswith("Case 5")
 
 
 def test_search_is_limited_to_the_right_courts(monkeypatch):
@@ -225,3 +226,32 @@ def test_splitting_loses_nothing():
 
 def test_a_judge_with_a_middle_initial_is_not_a_case():
     assert sources.relied_on([says("A vs B", "Coram: Sandeep V. Marne, J."), says("C vs D", "Before Sandeep V. Marne, J.")]) == []
+
+
+def test_one_slow_download_does_not_hold_up_the_answer(monkeypatch):
+    import time
+    fast = kanoon.document
+    monkeypatch.setattr(sources, "READ_SECONDS", .5)
+    monkeypatch.setattr(kanoon, "search", lambda q: [hit("5"), hit("6", "Slow vs Case")] if "judgments" in q else [])
+    monkeypatch.setattr(kanoon, "document", lambda tid: (time.sleep(3) if tid == "6" else None, fast(tid))[1])
+    t = time.time()
+    assert sources.find(PLAN)["urls"] == [f"{IK}/doc/5/"] and time.time() - t < 2
+
+
+def test_judgments_are_shown_while_they_are_still_being_read(monkeypatch):
+    seen = []
+    monkeypatch.setattr(kanoon, "search", lambda q: [hit("5")] if "judgments" in q else [])
+    sources.find(PLAN, lambda found: seen.append(found))
+    assert seen == [[{"title": "Asha Rao vs Goa Housing on 1 May, 2020", "court": "SC"}]]
+
+
+def test_library_changes_by_another_program_are_noticed():
+    import json
+    item = lambda n: {"title": n, "court": "", "year": "", "text": "", "url": n, "blocks": [{"anchor": "p_1", "text": f"1. {n} was heard at length today and the appeal was allowed with costs."}]}  # noqa: E731
+    library.add_many([item("one")])
+    docs = library.documents()
+    docs.clear()  # a caller's list is its own
+    assert len(library.documents()) == 1
+    raw = json.loads(library.DATA.read_text(encoding="utf-8"))
+    library.DATA.write_text(json.dumps(raw + [raw[0] | {"id": "zz", "url": "two"}]), encoding="utf-8")
+    assert [d["url"] for d in library.documents()] == ["one", "two"]

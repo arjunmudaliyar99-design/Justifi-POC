@@ -3,7 +3,7 @@ import logging
 import math
 import os
 import re
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Literal
 
 import anthropic
@@ -16,6 +16,7 @@ log = logging.getLogger(__name__)
 MODEL = os.getenv("JUSTIFI_ANSWER_MODEL") or os.getenv("JUSTIFI_MODEL", "claude-haiku-5-5")
 client = anthropic.Anthropic()
 MAX_JUDGMENTS = 12
+READ_SECONDS = 5  # a judgment that takes longer than this after the search is left out
 IK = "https://indiankanoon.org/doc/{}/"
 HighCourt = Literal["", "allahabad", "andhra", "bombay", "chattisgarh", "chennai", "delhi", "gauhati", "gujarat", "himachal_pradesh", "jammu",
                     "jharkhand", "karnataka", "kerala", "kolkata", "madhyapradesh", "orissa", "patna", "punjab", "rajasthan", "telangana",
@@ -68,7 +69,7 @@ def _section_hit(section: str, hits: list[dict]) -> dict | None:
     return next((h for h in hits if not n or re.search(rf"\b{n.group(0)}\b", h["title"])), None)
 
 
-def find(p: Plan) -> dict:
+def find(p: Plan, show=lambda found: None) -> dict:
     """{urls: library links to use, passages: extra Vaquill passages, notes: what could not be searched}."""
     notes, failed = [], set()
     if not kanoon.enabled():
@@ -110,7 +111,7 @@ def find(p: Plan) -> dict:
                 reading[t] = pool.submit(read, t)
         return order
 
-    with pool:
+    try:
         second = pool.submit(ask, ("Vaquill", vaquill, p.plain))
         got = list(pool.map(ask, jobs))
         a, b = len(searches), len(searches) + len(sections)
@@ -128,7 +129,8 @@ def find(p: Plan) -> dict:
             if best:
                 add(best, 1)
         acts = {h["tid"]: h for s, hits in zip(sections, got[a:b]) if (h := _section_hit(s, hits))}
-        choose()
+        known = acts | info
+        show([{"title": known[t]["title"], "court": known[t]["court"]} for t in choose()])
 
         extra = [v for v in second.result() if v["text"] and v["title"]]
         new = [v for v in extra if not any(_same(v["title"], v["date"][:4], h) for h in info.values())][:4]
@@ -137,7 +139,10 @@ def find(p: Plan) -> dict:
             if match:
                 add(match, .5)
         order = choose()
-        fresh = [(t, d) for t in order if t in reading and (d := reading[t].result())]
+        wait([reading[t] for t in order if t in reading], timeout=READ_SECONDS)
+        fresh = [(t, d) for t in order if t in reading and reading[t].done() and (d := reading[t].result())]
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
     added = library.add_many([{"title": d["title"], "court": d["court"], "year": d["year"], "text": d["text"],
                                "blocks": d["blocks"], "url": IK.format(t)} for t, d in fresh])
     urls = [IK.format(t) for t in order if IK.format(t) in have | added]

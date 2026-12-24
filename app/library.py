@@ -13,12 +13,31 @@ REMOVED = DATA.with_name("removed.json")  # links the user deleted, so automatic
 _lock = store.lock  # held across load + save, so a parallel import is never lost
 
 
+def _key() -> tuple:
+    st = DATA.stat()
+    return str(DATA), st.st_mtime_ns, st.st_size
+
+
+_cached: tuple = (None, [])  # (file, time and size when read), documents
+
+
 def _load() -> list[dict]:
-    return store.read(DATA, [])
+    """The file is large, so it is read again only when it has changed. Saved documents are never edited in place."""
+    global _cached
+    with store.lock:
+        if not DATA.exists():
+            return []
+        key = _key()
+        if _cached[0] != key:
+            _cached = (key, store.read(DATA, []))
+        return list(_cached[1])
 
 
 def _save(docs: list[dict]) -> None:
-    store.write(DATA, docs)
+    global _cached
+    with store.lock:
+        store.write(DATA, docs)
+        _cached = (_key(), list(docs))
 
 
 def pdf_to_text(raw: bytes) -> str:
