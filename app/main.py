@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import answers, autoimport, engine, issues, lawchanges, library, proof, research, scraper, statutes, updates  # noqa: E402
+from . import answers, autoimport, chat, engine, issues, lawchanges, library, proof, research, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -111,6 +111,18 @@ def saved_answer(answer_id: str):
     if not a:
         raise HTTPException(404, "That saved answer no longer exists.")
     return research.tidy_saved(a)
+
+
+@app.post("/api/answers/{answer_id}/chat")
+def ask_more(answer_id: str, body: QuestionIn):
+    q = body.question.strip()
+    if not q:
+        raise HTTPException(400, "Type your follow-up question first.")
+    if len(q) > 6000:
+        raise HTTPException(400, "Please keep the follow-up under 6,000 characters.")
+    if not answers.get(answer_id):
+        raise HTTPException(404, "That saved answer no longer exists.")
+    return {"id": chat.start(answer_id, q)}
 
 
 @app.delete("/api/answers/{answer_id}")

@@ -205,11 +205,16 @@ class WriteFailed(ValueError):
 
 
 def write_prompt(question: str, passages: list[dict]) -> str:
+    return fill(WRITE_PROMPT, passages, question=question)
+
+
+def fill(prompt: str, passages: list[dict], **more: str) -> str:
+    """Add today's date, the numbered passages and the replaced sections to a prompt."""
     shown = "\n\n".join(f"[{p['id']}] {p['doc']}{' (' + p['court'] + ')' if p['court'] else ''}\n{p['text']}" for p in passages)
     laws = "\n".join(f"{r['old']} -> {r['new']} from {r['from']}" for r in statutes.table())
     laws += "\n\nReported recently, not yet confirmed (say so if you rely on one):\n" + "\n".join(
         f"{r['old']} -> {r['new']} from {r['from']}" for r in lawchanges.listing()["found"])
-    return WRITE_PROMPT.format(today=date.today().isoformat(), question=question, passages=shown, laws=laws)
+    return prompt.format(today=date.today().isoformat(), passages=shown, laws=laws, **more)
 
 
 def write(question: str, passages: list[dict], share=lambda early: None) -> Draft:
@@ -418,27 +423,35 @@ def passages_only(question: str) -> list[dict]:
 _jobs: dict[str, dict] = {}
 
 
-def start(question: str) -> str:
+def run_job(work) -> str:
+    """Run `work(progress)` in the background; the page asks for its state with the id."""
     job_id = uuid.uuid4().hex
     job = _jobs[job_id] = {"status": "running", "stage": "search"}
     for old in list(_jobs)[:-50]:
         del _jobs[old]
 
-    def work():
+    def go():
         try:
-            result = answer(question, lambda s, **info: job.update(stage=s, **info))
-            try:
-                answers.save(result)
-            except OSError:  # still show the answer if it could not be saved
-                log.exception("Could not save the answer")
-            job.update(result=result, status="done")
-            proof.warm(result)
+            job.update(result=work(lambda s, **info: job.update(stage=s, **info)), status="done")
         except Exception as e:
             log.exception("Research failed")
             job.update(status="failed", error=explain(e))
 
-    threading.Thread(target=work, daemon=True).start()
+    threading.Thread(target=go, daemon=True).start()
     return job_id
+
+
+def start(question: str) -> str:
+    def work(progress):
+        result = answer(question, progress)
+        try:
+            i = answers.save(result)
+            result = result | {"id": i, "chat": answers.get(i)["chat"]}
+        except OSError:  # still show the answer if it could not be saved
+            log.exception("Could not save the answer")
+        threading.Thread(target=proof.warm, args=(result,), daemon=True).start()
+        return result
+    return run_job(work)
 
 
 def job(job_id: str) -> dict | None:

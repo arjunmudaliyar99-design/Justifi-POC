@@ -84,6 +84,12 @@ textarea{resize:vertical;line-height:1.5}
 .end{border-top:1px solid var(--rule);padding:16px 32px 20px}
 .found{columns:2;column-gap:32px;font-size:15px;color:var(--soft)}
 
+/* Follow-ups */
+.turn{scroll-margin-top:calc(var(--bar) + 60px);border-top:1px solid var(--rule);padding:18px 0 4px}.turn .asked{font-weight:600;margin-bottom:8px;white-space:pre-wrap}.turn .said{white-space:pre-wrap}
+.turn .name{font-size:15px;margin-right:14px}
+.starters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.starters button{background:var(--sheet);border:1px solid #bccac6;color:var(--green);border-radius:6px;padding:6px 12px;font-size:15px;cursor:pointer;text-align:left}.starters button:hover{background:var(--tint)}.starters button:disabled{opacity:.5;cursor:default}
+#more-q{min-height:84px}
+
 /* Proof */
 .proof{position:sticky;top:calc(var(--bar) + 16px);height:calc(100vh - var(--bar) - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
 .proof header{padding:14px 56px 12px 20px;border-bottom:1px solid var(--rule)}.proof header b{display:block;font-size:17px;overflow-wrap:anywhere}
@@ -254,12 +260,12 @@ const sameQ=q=>q.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 async function loadSaved(){
   SAVED=await api("/api/answers");
   $("#savedCard").classList.toggle("hidden",!SAVED.length||!$("#qhead").classList.contains("hidden"));
-  $("#savedList").innerHTML=SAVED.map(r=>`<li><button class="open" data-open="${r.id}"><span>${esc(r.question)}</span><small class="small">${when(r.saved)}${r.draft?` <b class="confirm">Draft, ask again for a full answer</b>`:""}</small></button><button class="quiet" data-drop="${r.id}" aria-label="Remove: ${esc(r.question.slice(0,60))}">Remove</button></li>`).join("");
+  $("#savedList").innerHTML=SAVED.map(r=>`<li><button class="open" data-open="${r.id}"><span>${esc(r.question)}</span><small class="small">${when(r.saved)}${r.draft?` <b class="confirm">Draft, ask again for a full answer</b>`:""}${r.followups?`, ${r.followups} follow-up${r.followups>1?"s":""}`:""}</small></button><button class="quiet" data-drop="${r.id}" aria-label="Remove: ${esc(r.question.slice(0,60))}">Remove</button></li>`).join("");
   $$("[data-open]").forEach(b=>b.onclick=()=>openSaved(b.dataset.open));
-  $$("[data-drop]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this saved answer?")){await api("/api/answers/"+b.dataset.drop,{method:"DELETE"});loadSaved()}});
+  $$("[data-drop]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this saved answer and its follow-ups?")){await api("/api/answers/"+b.dataset.drop,{method:"DELETE"});loadSaved()}});
 }
 function newQuestion(){
-  closeProof();$("#q").value="";$("#askErr").innerHTML="";
+  OPEN=null;  closeProof();$("#q").value="";$("#askErr").innerHTML="";
   ["#ans","#qhead"].forEach(s=>$(s).classList.add("hidden"));$("#askBox").classList.remove("hidden");
   loadSaved();window.scrollTo(0,0);$("#q").focus();
 }
@@ -304,11 +310,11 @@ function showEarly(j){  // something useful to read while the rest is written
   $("#ans").classList.remove("hidden");
 }
 
-let CITES=[],at=-1,turn=0;
+let CITES=[],at=-1,turn=0,OPEN=null;  // OPEN: the answer on the screen
 const base=u=>(u||"").split("#")[0], via=u=>/^vaquill:/.test(u||"");
 const once=l=>[...new Map(l.map(x=>[base(x.url)+x.doc,x])).values()];
 function showAnswer(a){
-  closeProof();CITES=[];
+  closeProof();CITES=[];OPEN=a;
   const refs=[], quotes=a.authorities.filter(x=>x.quote).length;
   const num=s=>{  // one number per judgment
     const n=refs.findIndex(r=>base(r.url)===base(s.url)&&r.doc===s.doc);
@@ -335,8 +341,17 @@ function showAnswer(a){
     const q=a.authorities.find(x=>x.quote&&base(x.url)===base(r.url)&&x.doc===r.doc),k=add(q||r,q?q.quote:"");
     return `<li>${btn(k,"name",esc(named(r.doc).name))} <span class="small">${esc([r.court,named(r.doc).date,via(r.url)?"from Vaquill":""].filter(Boolean).join(", "))}</span></li>`}).join("")}</ol>`+sec("Further reading",a.further_reading,l=>links(l,x=>esc(x.title)))]);
 
+  // Follow-ups name the case instead of a number, because the numbers belong to the answer above
+  const drawTurn=t=>`<div class="turn"><p class="asked">${esc(t.question)}</p><p class="said">${esc(t.answer)}</p>
+   ${t.points.length?`<ul>${t.points.map(x=>`<li>${esc(x.text)}<div>${x.sources.length?once(x.sources).map(s=>btn(add(s),"name",esc(named(s.doc).name))).join(" "):'<span class="confirm">No source found. Confirm this.</span>'}</div></li>`).join("")}</ul>`:""}
+   ${t.warnings.length||t.check.length?`<h3>Check before relying on this</h3>${plain([...t.warnings,...t.check])}`:""}</div>`;
+  if(a.id)parts.push(["Ask more about this answer","Ask more",`<div id="turns">${(a.chat||[]).map(drawTurn).join("")}</div>
+   <div class="noprint"><div class="starters">${["What is the other side’s strongest argument?","Which documents and evidence do I need?","Draft a short note to the client"].map(x=>`<button>${x}</button>`).join("")}</div>
+   <textarea id="more-q" aria-label="Follow-up question" placeholder="Change a fact, test an argument or ask for a draft"></textarea>
+   <div class="row"><button class="btn" id="more-ask">Ask</button><span class="small" id="more-state" role="status">Saved with this answer. Leave out client names.</span></div><div id="more-err"></div></div>`]);
+
   $("#qhead").innerHTML=`<div><h1 class="cut" id="qtext">${esc(a.question)}</h1><button class="quiet noprint hidden" id="more" style="padding-left:0">Show full question</button></div>
-   <div class="tools"><button class="btn" id="copyNote">Copy as note</button><button class="btn ghost" id="print">Print or save PDF</button><button class="btn ghost" id="new">New question</button></div>`;
+   <div class="tools"><button class="btn" id="copyNote">Copy as note</button>${a.id?`<a class="btn ghost" href="#p${parts.length-1}">Ask more</a>`:""}<button class="btn ghost" id="print">Print or save PDF</button><button class="btn ghost" id="new">New question</button></div>`;
   $("#ans").innerHTML=`<nav class="jump" aria-label="Parts of the answer">${parts.map((p,i)=>`<a href="#p${i}">${p[1]}</a>`).join("")}</nav>
    <div class="doc">${a.draft?`<p class="note">This is a draft by a backup model, from saved judgments only. Write a new answer before relying on it.</p>`:""}
    ${a.warnings.length?`<p class="note">${a.warnings.map(esc).join("<br>")}</p>`:""}
@@ -347,10 +362,41 @@ function showAnswer(a){
   more.onclick=()=>{more.textContent=qt.classList.toggle("cut")?"Show full question":"Show less"};
   $("#new").onclick=newQuestion;$("#print").onclick=()=>print();
   $("#copyNote").onclick=e=>copy(e.target,...note(a));
-  $("#again").onclick=()=>{if(confirm("Write a new answer? It will replace this one."))askNew()};
-  $$("#ans [data-k]").forEach(b=>b.onclick=()=>showProof(+b.dataset.k));
+  $("#again").onclick=()=>{if(confirm("Write a new answer? It will replace this one. Your follow-ups are kept."))askNew()};
+  $("#ans").onclick=e=>{const b=e.target.closest("[data-k]");if(b)showProof(+b.dataset.k)};
+  if(a.id){
+    $$(".starters button").forEach(b=>b.onclick=()=>{$("#more-q").value=b.textContent;$("#more-ask").click()});
+    $("#more-q").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("#more-ask").click()};
+    $("#more-ask").onclick=()=>askMore(a,drawTurn);
+  }
   const first=CITES.findIndex(c=>c.quote);
   if(first>=0&&innerWidth>1100&&$("#v-ask").offsetHeight)showProof(first,true);  // the proof is already there
+}
+async function askMore(a,drawTurn){
+  const q=$("#more-q").value.trim(),here=()=>OPEN===a,state=$("#more-state"),idle=state.textContent;
+  const SAY={search:"Reading your question…",read:"Looking for more judgments…",write:"Writing the reply…"};
+  if(!q)return $("#more-q").focus();
+  const lock=on=>$$("#more-ask,.starters button").forEach(b=>b.disabled=on);
+  lock(true);$("#more-err").innerHTML="";
+  let shown="";
+  try{
+    const {id}=await post(`/api/answers/${a.id}/chat`,{question:q});
+    while(here()){  // if another answer is opened, the reply is still saved and shows when this one is opened again
+      const j=await api("/api/research/"+id);
+      if(j.status==="failed")throw new Error(j.error);
+      if(!here())return;
+      if(j.status==="done"){
+        a.chat=[...(a.chat||[]),j.result];
+        $("#turns").insertAdjacentHTML("beforeend",drawTurn(j.result));
+        if($("#more-q").value.trim()===q)$("#more-q").value="";
+        if($("#v-ask").offsetHeight)$("#turns").lastElementChild.scrollIntoView({block:"start"});
+        return;
+      }
+      if(shown!==j.stage){shown=j.stage;state.innerHTML='<span class="spin"></span>'+SAY[j.stage]}
+      await new Promise(r=>setTimeout(r,1200));
+    }
+  }catch(e){if(here())$("#more-err").innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  finally{if(here()){lock(false);state.textContent=idle}}
 }
 /* The whole answer as a note for a file or an email: each point followed by its authority */
 function note(a){
@@ -358,7 +404,8 @@ function note(a){
   const parts=[["Question",[a.question],"p"],["Layman Summary",a.plain_summary],["Headnotes / Synopsis",[a.short_answer],"p"],
     ["Key judgments",a.authorities.map(x=>`${full(x)}. ${x.proposition}${x.quote?` “${x.quote}”`:""}`)],["Governing law",a.law.map(x=>x.text+src(x.sources))],
     ["Judgment (Application to Facts)",a.application.map(x=>x.text+src(x.sources))],["Risks and counter-arguments",a.risks.map(x=>x.text+src(x.sources))],
-    ["Next steps",a.next_steps],["Limitations",a.gaps]].filter(p=>p[1].length);
+    ["Next steps",a.next_steps],["Limitations",a.gaps],
+    ...(a.chat||[]).map(t=>["Follow-up: "+t.question,[t.answer,...t.points.map(x=>x.text+src(x.sources)),...[...t.warnings,...t.check].map(x=>"To check: "+x)],"p"])].filter(p=>p[1].length);
   const end="Research note for an advocate's review. Not legal advice. Powered by IKanoon. Legal data by Vaquill AI.";
   return [parts.map(([t,l,p])=>t+"\n"+l.map(x=>(p?"":"- ")+x).join("\n")).join("\n\n")+"\n\n"+end,
     parts.map(([t,l,p])=>`<h3>${esc(t)}</h3>`+(p?l.map(x=>`<p>${esc(x)}</p>`).join(""):plain(l))).join("")+`<p><i>${end}</i></p>`];
