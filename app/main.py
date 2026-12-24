@@ -9,7 +9,7 @@ load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
@@ -98,6 +98,22 @@ def proof_picture(key: str):
     if not f:
         raise HTTPException(404, "That picture is no longer available. Open the citation again.")
     return FileResponse(f, media_type="image/png")
+
+
+@app.get("/api/proof/{doc}/pdf")
+def proof_pdf(doc: str):
+    f = proof.pdf_file(doc)
+    if not f:
+        raise HTTPException(404, "There is no court PDF for this judgment.")
+    return FileResponse(f, media_type="application/pdf", headers={"X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/api/proof/{doc}/{number}")
+def proof_page(doc: str, number: int):
+    page = proof.page_picture(doc, number)
+    if not page:
+        raise HTTPException(404, "That page is not available.")
+    return Response(page, media_type="image/jpeg", headers={"Cache-Control": "private, max-age=86400"})
 
 
 @app.get("/api/answers")

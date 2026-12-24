@@ -11,6 +11,7 @@ import threading
 import uuid
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from functools import lru_cache
 from pathlib import Path
 
 import httpx
@@ -23,6 +24,7 @@ log = logging.getLogger(__name__)
 DIR = Path(__file__).resolve().parent.parent / "data" / "proof"  # pictures already made
 YELLOW = (255, 225, 90)
 SCALE = 1.8
+PAGE_TEXT = 400_000  # characters of a web page shown at once; only a few judgments are longer
 _pdf = ThreadPoolExecutor(1, "pdf")
 _fetching: dict[str, threading.Lock] = defaultdict(threading.Lock)  # one download per document
 
@@ -135,6 +137,47 @@ def _court_pdf(url: str) -> bytes | None:
         return raw
 
 
+def _shapes(doc) -> list[float]:
+    return [round(h / w, 3) for w, h in (doc.get_page_size(i) for i in range(len(doc)))]
+
+
+@lru_cache(256)
+def _book(f: Path) -> dict:
+    """What the page needs to lay out every page of a court PDF before it has their pictures."""
+    return {"doc": f.stem, "shapes": _in_pdf_thread(_shapes, f.read_bytes())}
+
+
+def pdf_file(doc: str) -> Path | None:
+    f = DIR / f"{doc}.pdf"
+    return f if re.fullmatch(r"[0-9a-f]{32}", doc) and f.exists() and f.stat().st_size else None
+
+
+def page_picture(doc: str, number: int) -> bytes | None:
+    f = pdf_file(doc)
+    if not f or not 1 <= number <= len(_book(f)["shapes"]):
+        return None
+    img, _ = _in_pdf_thread(_render, f.read_bytes(), number)
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=85)
+    return buf.getvalue()
+
+
+def _around(ps: list[dict], at: int, words: str) -> dict:
+    """The rest of the web page before and after the marked words, nearest paragraphs first if it is very long."""
+    texts, lo, hi = [p["text"] for p in ps], at, at + 1
+    room = PAGE_TEXT
+    while room > 0 and (lo > 0 or hi < len(texts)):
+        if lo > 0:
+            lo -= 1
+            room -= len(texts[lo])
+        if hi < len(texts):
+            room -= len(texts[hi])
+            hi += 1
+    a, b = (0, len(texts[at])) if words == texts[at] else _span(texts[at], words)
+    return {"before": texts[lo:at], "hit": [texts[at][:a], texts[at][a:b], texts[at][b:]], "after": texts[at + 1:hi],
+            "passage": at + 1, "passages": len(texts), "cut": lo > 0 or hi < len(texts)}
+
+
 def _none(url: str) -> dict:
     return {"kind": "none", "label": "The exact words could not be located automatically. Open the source to check them.",
             "source_url": url}
@@ -176,7 +219,9 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
     key = hashlib.sha256(json.dumps([base, words]).encode()).hexdigest()[:32]
     saved = DIR / f"{key}.json"
     if saved.exists():
-        return json.loads(saved.read_text(encoding="utf-8")) | {"source_url": url}
+        out = json.loads(saved.read_text(encoding="utf-8")) | {"source_url": url}
+        f = pdf_file(_pdf_file(base).stem)
+        return out | (_book(f) if f else {})
     pending = not wait and not _pdf_file(base).exists()
     try:
         raw = None if pending else _court_pdf(base)
@@ -190,14 +235,14 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
                 pages.append({"page": h["page"], "of": h["of"], "image": f"/api/proof/{name}", "top": top})
             out = {"kind": "pdf", "label": "Court copy", "pages": pages}
             _keep(saved, json.dumps(out).encode())
-            return out | {"source_url": url}
+            return out | {"source_url": url} | _book(_pdf_file(base))
     except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
         log.warning("No court copy for %s: %s", base, type(e).__name__)
     if at is None:
         return _none(url) | ({"pending": True} if pending else {})
     parts = _parts(ps[at - 1]["text"] if at else "", ps[at]["text"], ps[at + 1]["text"] if at + 1 < len(ps) else "", words)
     label = "Text from Indian Kanoon" if "indiankanoon.org" in base else "Text taken from the court PDF"
-    return {"kind": "text", "label": label, "source_url": url, "parts": parts} | ({"pending": True} if pending else {})
+    return {"kind": "text", "label": label, "source_url": url, "parts": parts} | _around(ps, at, words) | ({"pending": True} if pending else {})
 
 
 def warm(result: dict) -> None:

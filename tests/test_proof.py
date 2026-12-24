@@ -163,3 +163,38 @@ def test_saving_works_in_a_folder_as_deep_as_windows_allows(tmp_path, monkeypatc
     f = deep / ("k" * (258 - len(str(deep)) - 1 - 4) + ".pdf")  # the longest name that still fits
     proof._keep(f, b"x")
     assert f.read_bytes() == b"x" and len(list(deep.iterdir())) == 1
+
+
+def test_the_whole_court_pdf_can_be_read(monkeypatch):
+    url = "https://api.sci.gov.in/x.pdf"
+    library.add("A v B", "Supreme Court of India", "2020", "", "2. " + PAY + ".", url=url)
+    monkeypatch.setattr(proof, "_download", lambda u: TWO)
+    c = TestClient(main.app)
+    first, again = (c.post("/api/proof", json={"url": url, "quote": PAY}, headers=HEAD).json() for _ in range(2))
+    assert first["shapes"] == again["shapes"] == [1.415, 1.415]  # height for each unit of width, page by page
+    page = c.get(f"/api/proof/{first['doc']}/1")
+    assert page.status_code == 200 and Image.open(io.BytesIO(page.content)).size[0] > 1000
+    assert c.get(f"/api/proof/{first['doc']}/3").status_code == 404
+    whole = c.get(f"/api/proof/{first['doc']}/pdf")
+    assert whole.headers["content-type"] == "application/pdf" and whole.content == TWO
+
+
+def test_page_requests_cannot_reach_other_files():
+    c = TestClient(main.app)
+    assert c.get("/api/proof/..%2Flibrary/pdf").status_code == 404
+    assert c.get(f"/api/proof/{'a' * 32}/pdf").status_code == 404 and c.get(f"/api/proof/{'a' * 32}/1").status_code == 404
+
+
+def test_the_whole_web_page_is_shown_around_the_words():
+    ik()
+    r = proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY)
+    ps = library.documents()[0]["paragraphs"]
+    assert r["before"] + ["".join(r["hit"])] + r["after"] == [p["text"] for p in ps]
+    assert r["hit"][1] == PAY and (r["passage"], r["passages"]) == (len(r["before"]) + 1, len(ps)) and not r["cut"]
+
+
+def test_a_very_long_web_page_is_cut_and_says_so(monkeypatch):
+    monkeypatch.setattr(proof, "PAGE_TEXT", 0)
+    ik()
+    r = proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY)
+    assert r["cut"] and r["hit"][1] == PAY
