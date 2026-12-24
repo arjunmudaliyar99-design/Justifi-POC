@@ -18,10 +18,10 @@ body{margin:0}
 .nav:hover{background:#1f2e52}.nav.active{background:#24365f;color:#fff}
 .foot{margin-top:auto;font-size:11px;color:#8a93a8;padding:10px;line-height:1.5}
 .side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
-.nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits{display:none}
+.nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits,.source-credit{display:none}/* the sidebar shows the credits the data providers require; phones and paper have no sidebar */
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
  .brand{width:100%}.tag,.foot{display:none}.nav{padding:8px 10px}.credits{display:block;padding:0 14px 20px;font:12px/1.5 Inter,sans-serif;color:#5f6473}}
-@media print{.side{display:none!important}.app{display:block}}
+@media print{.side{display:none!important}.app{display:block}.source-credit{display:inline}}
 </style>
 <style id="css-app">
 :root{--bg:#f6f5f1;--panel:#fff;--ink:#1c1f26;--muted:#6b7080;--line:#e4e2db;--navy:#14213d;--gold:#b8893b;
@@ -441,7 +441,7 @@ function showAnswer(a){
    ${parts.map((p,i)=>`<section id="p${i}"><h2>${p[0]}</h2>${p[2]}</section>`).join("")}</div>
    ${a.id?`<div class="ask noprint"><div id="more-err"></div><div class="composer"><textarea id="more-q" rows="1" aria-label="Follow-up question" placeholder="Ask a follow-up"></textarea>
    <button id="more-ask" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div></div>`:""}
-   <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>. <button class="quiet noprint" id="again">Write a new answer</button></div>`;
+   <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. <span class="source-credit">Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>.</span> <button class="quiet noprint" id="again">Write a new answer</button></div>`;
   $("#askBox").classList.add("hidden");$("#savedCard").classList.add("hidden");$("#qhead").classList.remove("hidden");$("#ans").classList.remove("hidden");look();
   const qt=$("#qtext"),more=$("#more");more.classList.toggle("hidden",qt.scrollHeight<=qt.clientHeight+2);
   more.onclick=()=>{more.textContent=qt.classList.toggle("cut")?"Show full question":"Show less"};
@@ -575,7 +575,7 @@ function render(r){
 function pane(t){
   const r=last;
   if(t==="find"){ $("#pane").innerHTML=r.findings.map(f=>`<div class="f ${f.status}"><div class="top"><span class="ref">${esc(f.ref)}</span><span class="kind">${esc(f.kind)}</span></div>
-    <div><span class="chip ${f.status}">${esc(f.label)}</span>${f.confirm?'<span class="confirm">Needs confirmation</span>':""}</div><div class="d">${esc(f.detail)}${f.link?` <a href="${esc(f.link)}" target="_blank" rel="noopener">Open source ↗</a>`:""}</div></div>`).join("")||'<div class="empty">Nothing to check.</div>'; return;}
+    <div><span class="chip ${f.status}">${esc(f.label)}</span>${f.confirm?'<span class="confirm">Needs confirmation</span>':""}</div><div class="d">${esc(f.detail)}${link(f.link)?` <a href="${link(f.link)}" target="_blank" rel="noopener">Open source ↗</a>`:""}</div></div>`).join("")||'<div class="empty">Nothing to check.</div>'; return;}
   const a=r.clean;
   $("#pane").innerHTML=`<div class="doc"><h3>Short answer</h3><p class="lead">${esc(a.short_answer)}</p>
    <h3>Governing law</h3><ul>${a.governing_law.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
@@ -634,7 +634,7 @@ function drawUpd(){
    <div class="small">${i.in_library} judgment(s) in library · ${i.last_checked?"Last checked "+new Date(i.last_checked).toLocaleString("en-IN"):"Never checked"}</div></div>
    <button class="btn ghost" onclick="chk(${i.id},this)">Check now</button></div>
    <div class="err-slot"></div>
-   ${i.results.map(r=>`<div class="res"><div>${r.new?'<span class="newb">NEW</span>':""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="small">${esc(r.source)}</div></div>
+   ${i.results.map(r=>`<div class="res"><div>${r.new?'<span class="newb">NEW</span>':""}${link(r.url)?`<a href="${link(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a>`:esc(r.title)}<div class="small">${esc(r.source)}</div></div>
      ${r.imported?'<span class="chip ok">In library</span>':`<button class="btn ghost" data-url="${esc(r.url)}" onclick="imp(${i.id},this.dataset.url,this)">Import</button>`}</div>`).join("")}</div>`).join("");
 }
 async function chk(id,b){b.disabled=true;b.innerHTML='<span class="spin" style="border-color:var(--navy);border-top-color:transparent"></span>Checking';
@@ -646,7 +646,7 @@ async function imp(id,url,b){b.disabled=true;b.textContent="Importing…";
 async function loadLaws(){
   const j=await api("/api/laws");
   $("#lawState").textContent=j.last_checked?"Last checked "+new Date(j.last_checked).toLocaleString("en-IN")+". Confirm each entry at its source before relying on it.":"Not checked yet. The first check runs by itself.";
-  $("#lawFound").innerHTML=j.found.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)} <a href="${link(r.url)}" target="_blank" rel="noopener">Source ↗</a></td><td style="white-space:nowrap">${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+  $("#lawFound").innerHTML=j.found.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)} ${link(r.url)?`<a href="${link(r.url)}" target="_blank" rel="noopener">Source ↗</a>`:""}</td><td style="white-space:nowrap">${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
   $("#lawRows").innerHTML=j.checked.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?'<span class="confirm">confirm</span>':""}</td><td>${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
 }
 loadSaved();
