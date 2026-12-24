@@ -4,44 +4,123 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Justifi Research</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%231d4a42'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23ffe36b' font-family='serif'>§</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2314213d'/><text x='16' y='23' font-size='20' text-anchor='middle' fill='%23d9a94e' font-family='serif'>§</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- The frame, then two sheets with one on at a time (see look()): the ordinary screens, and the open answer -->
 <style>
-/* Our words are sans; a court's words are serif. Yellow is used only for proof. */
-:root{--page:#f3f5f6;--sheet:#fff;--ink:#1a2329;--soft:#56626b;--rule:#dce1e4;--green:#1d4a42;--tint:#e8efed;--mark:#ffe36b;
+body{margin:0}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+.side{background:#14213d;color:#cfd5e3;padding:22px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{font-family:"Source Serif 4",serif;font-size:22px;color:#fff;padding:0 10px 4px}.brand b{color:#b8893b}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a93a8;padding:0 10px 22px}
+.nav{all:unset;cursor:pointer;padding:10px 12px;border-radius:8px;font-weight:500;display:flex;gap:10px;align-items:center}
+.nav:hover{background:#1f2e52}.nav.active{background:#24365f;color:#fff}
+.foot{margin-top:auto;font-size:11px;color:#8a93a8;padding:10px;line-height:1.5}
+.side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
+.nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits{display:none}
+@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
+ .brand{width:100%}.tag,.foot{display:none}.nav{padding:8px 10px}.credits{display:block;padding:0 14px 20px;font:12px/1.5 Inter,sans-serif;color:#5f6473}}
+@media print{.side{display:none!important}.app{display:block}}
+</style>
+<style id="css-app">
+:root{--bg:#f6f5f1;--panel:#fff;--ink:#1c1f26;--muted:#6b7080;--line:#e4e2db;--navy:#14213d;--gold:#b8893b;
+--ok:#1f7a4d;--okbg:#e6f4ec;--bad:#b42318;--badbg:#fdecea;--warn:#a15c07;--warnbg:#fdf3e2;--unv:#5b3fb5;--unvbg:#efeafb}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+main{padding:28px 36px;max-width:1400px}
+h1{font-family:"Source Serif 4",serif;font-weight:600;font-size:26px;margin:0 0 4px}.sub{color:var(--muted);margin:0 0 22px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 12px;font-weight:600}
+textarea,input{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:11px 12px;background:#fcfcfa;color:var(--ink)}
+textarea{min-height:420px;resize:vertical;line-height:1.55}
+textarea:focus,input:focus{outline:2px solid #c9d3ea;border-color:#9fb0d6}
+.row{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.btn{all:unset;cursor:pointer;background:var(--navy);color:#fff;padding:10px 18px;border-radius:8px;font-weight:600}
+.btn:hover{background:#24365f}.btn.ghost{background:transparent;color:var(--navy);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:wait}
+.empty{color:var(--muted);text-align:center;padding:70px 20px;line-height:1.6}
+.score{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+.ring{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:22px}
+.ring span{background:#fff;width:66px;height:66px;border-radius:50%;display:grid;place-items:center}
+.verdict{font-size:17px;font-weight:600}.meta{color:var(--muted);font-size:12px;margin-top:4px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}
+.ok{background:var(--okbg);color:var(--ok)}.outdated{background:var(--badbg);color:var(--bad)}
+.unverified{background:var(--unvbg);color:var(--unv)}.warning{background:var(--warnbg);color:var(--warn)}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:4px 0 14px}
+.tab{all:unset;cursor:pointer;padding:9px 14px;font-weight:600;color:var(--muted);border-bottom:2px solid transparent}
+.tab.active{color:var(--navy);border-color:var(--gold)}
+.f{border:1px solid var(--line);border-left-width:4px;border-radius:8px;padding:12px 14px;margin-bottom:10px}
+.f.ok{border-left-color:var(--ok);background:#fff}.f.outdated{border-left-color:var(--bad);background:#fff}
+.f.unverified{border-left-color:var(--unv);background:#fff}.f.warning{border-left-color:var(--warn);background:#fff}
+.f .top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.f .ref{font-weight:600;word-break:break-word}.f .kind{font-size:11px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.f .d{color:#444a57;margin-top:6px;line-height:1.5}.confirm{font-size:11px;color:var(--warn);font-weight:600;margin-left:6px}
+.doc{font-family:"Source Serif 4",serif;font-size:15.5px;line-height:1.65}
+.doc h3{font-family:Inter;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--gold);margin:18px 0 6px}
+.doc .lead{font-size:17px;border-left:3px solid var(--gold);padding-left:14px}
+.doc ul{padding-left:20px;margin:6px 0}.badge{font-family:Inter;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;margin-left:6px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.05em}
+.spin{width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;display:inline-block;animation:s .8s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes s{to{transform:rotate(360deg)}}
+.steps{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:10px}.steps .on{color:var(--navy);font-weight:600}
+.err{background:var(--badbg);color:var(--bad);padding:10px 12px;border-radius:8px;margin-top:10px}
+.hidden{display:none}.small{font-size:12px;color:var(--muted)}
+.issue{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.issue .hd{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.issue .nm{font-weight:600}.issue .nm span{color:var(--gold);margin-right:8px}
+.res{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.res a{color:var(--navy);font-weight:500;text-decoration:none}.res a:hover{text-decoration:underline}
+.newb{background:var(--gold);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;margin-right:6px}
+.itag{font-size:11px;font-weight:600;background:#eef1f8;color:var(--navy);padding:2px 8px;border-radius:999px;margin-right:6px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:10px}.form .full{grid-column:1/-1}
+.err{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:600;padding:6px 0}
+#libList thead th{position:sticky;top:0;background:#fff}
+.doc h2.part{font-family:"Source Serif 4",serif;font-size:20px;text-transform:none;letter-spacing:0;color:var(--navy);margin:28px 0 8px;padding-top:18px;border-top:1px solid var(--line)}
+.doc h2.part:first-child{margin-top:0;padding-top:0;border-top:0}
+.lay{background:#faf6ec;border-radius:10px;padding:16px 20px;font-size:16.5px}.lay ul{margin:0}
+.doc blockquote{margin:8px 0;padding-left:12px;border-left:3px solid var(--navy)}
+.cite:focus-visible,.btn:focus-visible,.nav:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.found{columns:2;column-gap:28px;font-size:13px;color:var(--muted);padding-left:18px}
+@media(max-width:760px){main{padding:18px 14px;min-width:0}.grid{grid-template-columns:minmax(0,1fr)}.found{columns:1}}
+a{color:var(--navy)}.btn{white-space:nowrap}.hidden{display:none!important}#split{margin-top:22px}
+.saved td:last-child{white-space:nowrap;text-align:right}
+@media(max-width:760px){td{overflow-wrap:anywhere}.saved td:last-child{white-space:normal}.saved td:last-child .btn{margin-bottom:6px;padding:8px 12px}.saved td{padding-inline:4px}.form{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+</style>
+<style id="css-answer" media="not all">
+/* Yellow is used only for proof. */
+:root{--page:#f6f5f1;--sheet:#fff;--ink:#1c1f26;--soft:#5f6473;--rule:#e4e2db;--navy:#14213d;--gold:#b8893b;--tint:#eef1f8;--mark:#ffe15a;
 --ok:#1f6b45;--okbg:#e4f1ea;--bad:#a4281c;--badbg:#fbeae7;--warn:#865200;--warnbg:#fcf1dc;--unv:#4b4a8c;--unvbg:#ebebf6;
---sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;--bar:60px}
+--sans:Inter,system-ui,sans-serif;--serif:"Source Serif 4",Georgia,serif;--bar:0px}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.5 var(--sans);background:var(--page);color:var(--ink)}
-a{color:var(--green)}
+body{margin:0;font:15px/1.55 var(--sans);background:var(--page);color:var(--ink)}
+a{color:var(--navy)}
 button,textarea,input{font:inherit;color:inherit}
-:focus-visible{outline:3px solid #6fa79b;outline-offset:2px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hidden{display:none!important}
-.bar nav,.jump{scrollbar-width:none}
+.jump{scrollbar-width:none}
 
-.bar{position:sticky;top:0;z-index:5;height:var(--bar);background:var(--sheet);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:32px;padding:0 32px}
-.brand{font-weight:700;font-size:20px;color:var(--green);white-space:nowrap;background:none;border:0;padding:0;cursor:pointer}
-.bar nav{display:flex;gap:4px;height:100%}
-.nav{background:none;border:0;border-bottom:3px solid transparent;border-top:3px solid transparent;padding:0 12px;cursor:pointer;color:var(--soft);white-space:nowrap}
-.nav:hover{color:var(--ink)}.nav.active{color:var(--ink);font-weight:600;border-bottom-color:var(--green)}
-main{max-width:1440px;margin:0 auto;padding:40px 32px 64px}
+main{max-width:1440px;padding:28px 28px 48px}
 .narrow{max-width:820px;margin-inline:auto}
 h1{font-size:30px;line-height:1.2;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
 .sub{color:var(--soft);margin:0 0 24px;max-width:70ch}
 h2{font-size:20px;line-height:1.3;margin:0 0 12px}
-.small{font-size:14px;color:var(--soft)}
+.small{font-size:13px;color:var(--soft)}
 
-.btn{background:var(--green);color:#fff;border:1px solid var(--green);border-radius:6px;padding:9px 18px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
-.btn:hover{background:#143731}
-.btn.ghost{background:var(--sheet);color:var(--green);border-color:#bccac6}.btn.ghost:hover{background:var(--tint)}
+.btn{background:var(--navy);color:#fff;border:1px solid var(--navy);border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;white-space:nowrap}
+.btn:hover{background:#24365f}
+.btn.ghost{background:var(--sheet);color:var(--navy);border-color:var(--rule)}.btn.ghost:hover{background:var(--tint)}
 .btn:disabled{opacity:.5;cursor:default}
 .quiet{background:none;border:0;color:var(--soft);cursor:pointer;padding:6px 8px;border-radius:6px;font-size:14px;text-decoration:underline;text-underline-offset:3px}.quiet:hover{color:var(--ink)}
-textarea,input{width:100%;border:1px solid #b9c3c8;border-radius:6px;padding:11px 13px;background:#fff}
+textarea,input{width:100%;border:1px solid var(--rule);border-radius:6px;padding:11px 13px;background:#fff}
 textarea{resize:vertical;line-height:1.5}
 ::placeholder{color:#6b767e}
 .row{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
-.card{background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:24px}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:12px;padding:24px}
 .err{background:var(--badbg);color:var(--bad);padding:11px 14px;border-radius:6px;margin-top:12px;overflow-wrap:anywhere}
 .note{background:var(--warnbg);color:var(--warn);padding:11px 14px;border-radius:6px;margin:0 0 20px}
 .empty{color:var(--soft);text-align:center;padding:64px 20px}
@@ -49,188 +128,196 @@ textarea{resize:vertical;line-height:1.5}
 .spin{width:15px;height:15px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;display:inline-block;animation:s .8s linear infinite;vertical-align:-2px;margin-right:8px}
 @keyframes s{to{transform:rotate(360deg)}}
 
-/* Ask */
-#q{min-height:132px;font-size:18px;padding:16px 18px}
-.progress{display:flex;gap:28px;margin:20px 0 0;padding:0;list-style:none;color:var(--soft);flex-wrap:wrap}
-.progress .on{color:var(--ink);font-weight:600}.progress .was::before{content:"✓ ";color:var(--ok)}
-.saved{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
-.saved li{display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--rule)}
-.saved .open{flex:1;min-width:0;text-align:left;background:none;border:0;padding:14px 0;cursor:pointer}
-.saved .open span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.saved .open:hover span{text-decoration:underline;text-underline-offset:3px}
-
 /* Answer */
 .qhead{display:flex;gap:24px;align-items:flex-start;justify-content:space-between;margin-bottom:18px}
-.qhead h1{font-size:22px;line-height:1.35;font-weight:600;letter-spacing:0;max-width:75ch;margin:0}
+.qhead h1{font-family:var(--serif);font-size:23px;line-height:1.35;font-weight:600;letter-spacing:0;max-width:75ch;margin:0}
 .qhead h1.cut{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
 .split{display:grid;grid-template-columns:minmax(0,860px);justify-content:center;gap:24px;align-items:start}
 .split.open{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #ans{padding:0}
-.jump{position:sticky;top:var(--bar);z-index:2;background:var(--sheet);display:flex;gap:4px 20px;overflow-x:auto;padding:0 32px;border-bottom:1px solid var(--rule);border-radius:8px 8px 0 0}
-.jump a{color:var(--soft);text-decoration:none;padding:13px 0;white-space:nowrap;font-size:15px}.jump a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
-.doc{padding:28px 32px 32px;font-size:17px;line-height:1.6}
-.doc section{margin-bottom:36px;scroll-margin-top:calc(var(--bar) + 60px)}
-.doc h2{font-size:22px;font-weight:700}
-.doc h3{font-size:17px;font-weight:700;margin:24px 0 8px}
+.jump{position:sticky;top:var(--bar);z-index:2;background:var(--sheet);display:flex;flex-wrap:wrap;gap:0 18px;overflow-x:auto;padding:7px 26px;border-bottom:1px solid var(--rule);border-radius:12px 12px 0 0}
+.jump a{color:var(--soft);text-decoration:none;padding:4px 0;white-space:nowrap;font-size:14px}.jump a:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+.doc{padding:24px 26px 28px;font-size:15.5px;line-height:1.65}
+.doc section{margin-bottom:36px;scroll-margin-top:84px}
+.doc h2{font-family:var(--serif);font-size:22px;font-weight:600;color:var(--navy)}
+.doc h3{font-size:15.5px;font-weight:600;margin:24px 0 8px}
 .doc p{margin:0 0 12px}.doc ul,.doc ol{margin:0;padding-left:22px}.doc li{margin-bottom:10px}
-.lay{background:var(--tint);border-radius:6px;padding:18px 22px;font-size:18px}.lay li:last-child{margin-bottom:0}
-.lead{font-size:18px}
+.lay{background:#faf6ec;border-radius:10px;padding:16px 20px;font-size:16px}.lay li:last-child{margin-bottom:0}
+.lead{font-size:16.5px;border-left:3px solid var(--gold);padding-left:14px}
 .doc ul.auths{list-style:none;padding:0}.auths li{padding:14px 0;margin:0;border-top:1px solid var(--rule)}
-.name{background:none;border:0;padding:0;text-align:left;font-weight:600;color:var(--green);cursor:pointer;text-decoration:underline;text-decoration-color:#a9c0ba;text-underline-offset:3px}.name:hover{text-decoration-color:currentColor}
+.name{background:none;border:0;padding:0;text-align:left;font-weight:600;color:var(--navy);cursor:pointer;text-decoration:underline;text-decoration-color:#aab4cc;text-underline-offset:3px}.name:hover{text-decoration-color:currentColor}
 .name[aria-pressed=true]{background:var(--mark);color:var(--ink)}
-.cite{border:0;cursor:pointer;font-size:13px;line-height:20px;font-weight:600;color:var(--green);background:var(--tint);border-radius:4px;min-width:24px;height:20px;padding:0 6px;margin:0 1px;vertical-align:1px;scroll-margin:140px 0 60px}
-.cite:hover{background:#cfdfda}.cite[aria-pressed=true]{background:var(--mark);color:var(--ink)}
-.end{border-top:1px solid var(--rule);padding:16px 32px 20px}
+.cite{border:0;cursor:pointer;font-size:13px;line-height:20px;font-weight:600;color:var(--navy);background:var(--tint);border-radius:4px;min-width:24px;height:20px;padding:0 6px;margin:0 1px;vertical-align:1px;scroll-margin:140px 0 60px}
+.cite:hover{background:#dde4f3}.cite[aria-pressed=true]{background:var(--mark);color:var(--ink)}
+.end{border-top:1px solid var(--rule);padding:16px 26px 20px}
 .found{columns:2;column-gap:32px;font-size:15px;color:var(--soft)}
 
-/* Follow-ups */
-.turn{scroll-margin-top:calc(var(--bar) + 60px);border-top:1px solid var(--rule);padding:18px 0 4px}.turn .asked{font-weight:600;margin-bottom:8px;white-space:pre-wrap}.turn .said{white-space:pre-wrap}
-.turn .name{font-size:15px;margin-right:14px}
-.starters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.starters button{background:var(--sheet);border:1px solid #bccac6;color:var(--green);border-radius:6px;padding:6px 12px;font-size:15px;cursor:pointer;text-align:left}.starters button:hover{background:var(--tint)}.starters button:disabled{opacity:.5;cursor:default}
-#more-q{min-height:84px}
+/* Follow-ups, as a conversation */
+#turns{display:flex;flex-direction:column;gap:28px;margin-bottom:28px}#turns:empty{display:none}
+.turn{scroll-margin-top:84px}
+.doc .asked{width:fit-content;max-width:85%;margin:0 0 18px auto;background:#efeee8;border-radius:18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply{font-family:var(--serif);font-size:16.5px}.reply .said{white-space:pre-wrap}.reply h3,.reply .name,.reply .confirm{font-family:var(--sans)}.reply .name{font-size:15px;margin-right:14px}
+.think{display:flex;align-items:center;gap:12px;font-family:var(--sans);color:var(--soft)}
+.think i{font:600 24px/1 var(--serif);color:var(--navy);animation:breathe 1.6s ease-in-out infinite}
+.think span{background:linear-gradient(90deg,var(--soft) 35%,#c3ccd1 50%,var(--soft) 65%) 0 0/250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sweep 2s linear infinite}
+@keyframes breathe{50%{transform:scale(1.25) rotate(12deg);opacity:.6}}@keyframes sweep{from{background-position:100% 0}to{background-position:-25% 0}}
+.asked.in{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.w{animation:word .35s ease-out both}@keyframes word{from{opacity:0}}
+.starters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.starters button{background:var(--sheet);border:1px solid var(--rule);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer;text-align:left}.starters button:hover{background:#f5f4ef}.starters button:disabled{opacity:.5;cursor:default}
+.composer{display:flex;align-items:flex-end;gap:8px;background:#fff;border:1px solid #dcd9cf;border-radius:22px;padding:8px 8px 8px 18px;box-shadow:0 4px 18px rgba(26,35,41,.07)}.composer:focus-within{border-color:#9fb0d6;box-shadow:0 4px 22px rgba(26,35,41,.13)}
+#more-q{flex:1;min-width:0;border:0;outline:0;padding:7px 0;height:42px;max-height:220px;resize:none;background:none}
+#more-ask{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:var(--navy);color:#fff;cursor:pointer;display:grid;place-items:center}#more-ask:hover{background:#24365f}#more-ask:disabled{opacity:.35;cursor:default}
+#more-state{margin:10px 0 0;text-align:center}
 
 /* Proof */
 .proof{position:sticky;top:calc(var(--bar) + 16px);height:calc(100vh - var(--bar) - 32px);display:flex;flex-direction:column;padding:0;overflow:hidden}
-.proof header{padding:14px 56px 12px 20px;border-bottom:1px solid var(--rule)}.proof header b{display:block;font-size:17px;overflow-wrap:anywhere}
+.proof header{padding:14px 56px 12px 20px;border-bottom:1px solid var(--rule)}.proof header b{display:block;font-size:16px;overflow-wrap:anywhere}
 .proof .x{position:absolute;right:10px;top:10px;width:36px;height:36px;font-size:22px;line-height:1;background:none;border:0;border-radius:6px;cursor:pointer;color:var(--soft)}.proof .x:hover{background:var(--tint)}
-.proof .view{flex:1;overflow:auto;background:#e6eaec;padding:14px;position:relative}
+.proof .view{flex:1;overflow:auto;background:#eceae4;padding:14px;position:relative}
 .proof img{width:100%;display:block;background:#fff;margin-bottom:14px}
 .txt{background:#fff;padding:24px 28px;font-family:var(--serif);font-size:17px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
 .proof mark{background:var(--mark);padding:1px 0}
 .proof footer{padding:10px 14px;border-top:1px solid var(--rule);display:flex;gap:8px;align-items:center;flex-wrap:wrap}.proof footer .btn{padding:6px 12px;font-size:15px}
 .proof footer a{margin-left:auto}
 
-/* Other screens */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:start}
-.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.chip{font-size:14px;font-weight:600;padding:2px 10px;border-radius:4px;white-space:nowrap}
-.ok{background:var(--okbg);color:var(--ok)}.outdated{background:var(--badbg);color:var(--bad)}.unverified{background:var(--unvbg);color:var(--unv)}.warning{background:var(--warnbg);color:var(--warn)}
-.verdict{font-size:20px;font-weight:700}
-.tabs{display:flex;gap:20px;border-bottom:1px solid var(--rule);margin:20px 0 16px}
-.tab{background:none;border:0;border-bottom:3px solid transparent;cursor:pointer;padding:8px 0;color:var(--soft)}.tab.active{color:var(--ink);font-weight:600;border-color:var(--green)}
-.f{border-top:1px solid var(--rule);padding:14px 0}.f .ref{font-weight:600;overflow-wrap:anywhere;margin-right:8px}.f .d{margin-top:4px}
-#pane .doc{padding:0;font-size:16px}
-table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--rule);vertical-align:top}th{font-size:14px;color:var(--soft);font-weight:600}
-td:last-child,th:last-child{padding-right:0}
-#libList thead th{position:sticky;top:0;background:#fff}
-summary{cursor:pointer;font-weight:600;padding:14px 0}
-.topic{border-bottom:1px solid var(--rule)}.topic summary{display:flex;gap:12px;align-items:baseline}.topic summary::before{content:"+";color:var(--green);width:12px;flex:none}.topic[open] summary::before{content:"−"}
-.topic summary::-webkit-details-marker{display:none}.topic summary .small{margin-left:auto;font-weight:400;white-space:nowrap}
-.topic .in{padding:0 0 18px 24px}
-.res{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--rule)}
-.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form .full{grid-column:1/-1}
-.credits{max-width:1440px;margin:0 auto;padding:0 32px 32px}
 
-@media(max-width:1100px){.split.open{grid-template-columns:minmax(0,860px)}.proof{position:fixed;inset:0;height:auto;z-index:9;border-radius:0;border:0}.grid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.bar{height:auto;position:static;flex-wrap:wrap;gap:0;padding:12px 16px 0}.brand{width:100%;text-align:left}.bar nav{overflow-x:auto;margin:0 -16px;padding:0 10px}.nav{padding:10px 8px}
- :root{--bar:0px}main{padding:24px 16px 40px}.credits{padding:0 16px 24px}h1{font-size:26px}.qhead{flex-direction:column;gap:14px}.qhead h1{font-size:19px}
- .jump{padding:0 18px}.doc{padding:22px 18px}.end{padding:14px 18px}.card{padding:18px}#ans,.proof{padding:0}.found{columns:1}.lay{padding:16px 18px;font-size:17px}td{overflow-wrap:anywhere}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
-@media print{body{background:#fff}.bar,.proof,.jump,.tools,.credits,.noprint{display:none!important}main{padding:0}.split,.split.open{display:block}.card{border:0}.doc{padding:0;font-size:11.5pt}.end{padding:12px 0}
+
+@media(max-width:1180px){.split.open{grid-template-columns:minmax(0,860px)}.proof{position:fixed;inset:0;height:auto;z-index:9;border-radius:0;border:0}.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){main{padding:24px 16px 40px}h1{font-size:26px}.qhead{flex-direction:column;gap:14px}.qhead h1{font-size:19px}
+ .jump{padding:7px 18px;flex-wrap:nowrap}.doc{padding:22px 18px}.end{padding:14px 18px}.card{padding:18px}#ans,.proof{padding:0}.found{columns:1}.lay{padding:16px 18px;font-size:17px}td{overflow-wrap:anywhere}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.think i,.think span,.asked.in,.w{animation:none}.think span{color:var(--soft)}}
+@media print{body{background:#fff}.proof,.jump,.tools,.credits,.noprint{display:none!important}main{padding:0}.split,.split.open{display:block}.card{border:0}.doc{padding:0;font-size:11.5pt}.end{padding:12px 0}
  .qhead h1.cut{display:block}.cite,.name,.lay{background:none!important;color:#000!important;text-decoration:none}.cite::before{content:"["}.cite::after{content:"]"}.cite{padding:0;margin:0;min-width:0}.lay{padding:0}.doc li{break-inside:avoid}h2,h3{break-after:avoid}}
 </style>
 </head>
 <body>
-<header class="bar">
-  <button class="brand" id="home">Justifi Research</button>
-  <nav aria-label="Main">
-    <button class="nav active" data-view="ask">Research</button>
-    <button class="nav" data-view="verify">Check an answer</button>
-    <button class="nav" data-view="library">Judgments</button>
-    <button class="nav" data-view="updates">New judgments</button>
-    <button class="nav" data-view="laws">Law changes</button>
-  </nav>
-</header>
+<div class="app">
+<div class="side">
+  <div class="brand">Justifi <b>Research</b></div>
+  <div class="tag">Answers from real judgments</div>
+  <button class="nav active" data-view="ask">?&nbsp; Ask a question</button>
+  <button class="nav" data-view="library">▤&nbsp; Source library</button>
+  <button class="nav" data-view="updates">↻&nbsp; Latest updates</button>
+  <button class="nav" data-view="laws">§&nbsp; Law changes</button>
+  <button class="nav" data-view="verify">✓&nbsp; Check an AI answer</button>
+  <div class="foot">Proof of concept. Every result needs advocate review before publication. Not legal advice.<br><br>Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener" style="color:inherit">IKanoon</a><br><a href="https://www.vaquill.ai" target="_blank" rel="noopener" style="color:inherit">Legal data by Vaquill AI</a></div>
+</div>
+<div>
 <main>
 <section id="v-ask">
-  <div class="narrow" id="askBox">
-    <h1><label for="q">What do you need to know?</label></h1>
-    <p class="sub">Write the facts as you would to a junior: dates, the State, and what the client wants. You get the law, the judgments and the exact paragraphs.</p>
-    <textarea id="q" placeholder="A builder in Pune promised possession by December 2022 and has not delivered. The buyer has paid 90%. Can she get a refund with interest?"></textarea>
-    <div class="row"><button class="btn" id="ask">Get answer</button><span class="small">About a minute and a half. Leave out client names.</span></div>
-    <ol class="progress hidden" id="askState" role="status"></ol>
+  <div id="askBox">
+  <h1>Ask a legal question</h1>
+  <p class="sub">Any Indian law question. We search Indian Kanoon, Vaquill and our own library, then show the source of each citation beside the answer.</p>
+  <div class="card">
+    <label for="q"><h2>Your question</h2></label>
+    <textarea id="q" style="min-height:130px" placeholder="Include the key facts, dates and the State, e.g. A builder in Pune has delayed possession by three years…"></textarea>
+    <div class="row"><button class="btn" id="ask">Get answer</button></div>
+    <p class="small" id="askState" role="status"></p>
     <div id="askErr"></div>
+  </div>
   </div>
   <div id="qhead" class="qhead hidden"></div>
   <div class="split" id="split"><article class="card hidden" id="ans"></article>
   <aside class="card proof hidden" id="proof" aria-label="Source of the citation" tabindex="-1"></aside></div>
-  <div class="narrow hidden" id="savedCard" style="margin-top:48px"><h2>Your research</h2><ul class="saved" id="savedList"></ul></div>
+  <div class="card hidden" id="savedCard" style="margin-top:22px"><h2>Saved answers</h2><p class="small">Opening one is instant and uses no API credit.</p><div id="savedList" class="saved"></div></div>
 </section>
 
 <section id="v-verify" class="hidden">
-  <h1>Check an answer</h1>
-  <p class="sub">Paste an answer from ChatGPT or any other AI. Every section, case and quote is checked, and you get a corrected version.</p>
+  <h1>Verify a research answer</h1>
+  <p class="sub">Paste an AI-generated answer. We check every section, case and quote against the law-change table and your source library, then produce a clean version.</p>
   <div class="grid">
     <div class="card">
-      <h2><label for="answer">Answer to check</label></h2>
-      <textarea id="answer" style="min-height:380px" placeholder="Paste the answer here"></textarea>
-      <div class="row"><button class="btn" id="run">Check answer</button><button class="btn ghost" id="loadSample">Try an example</button></div>
-      <p class="small hidden" id="steps" role="status"></p>
+      <h2>AI answer</h2>
+      <textarea id="answer" placeholder="Paste the research answer here…"></textarea>
+      <div class="row">
+        <button class="btn" id="run">Run check</button>
+        <button class="btn ghost" id="loadSample">Load sample</button>
+      </div>
+      <div class="steps hidden" id="steps"><span id="s1">1 · Reading citations</span><span id="s2">2 · Checking sources</span><span id="s3">3 · Writing clean answer</span></div>
       <div id="err"></div>
     </div>
-    <div class="card" id="result"><div class="empty">Wrong sections, unknown cases and changed quotes will be listed here.</div></div>
+    <div class="card" id="result"><div class="empty">Results appear here.<br><span class="small">Tip: add the judgments you cite to the Source library so quotes can be matched paragraph by paragraph.</span></div></div>
   </div>
 </section>
 
+<!-- LIBRARY -->
 <section id="v-library" class="hidden">
-  <h1>Judgments <span id="libCount" class="small"></span></h1>
-  <p class="sub">Every judgment and Act read so far. Answers quote from these texts.</p>
-  <div class="card">
-    <input id="libFind" type="search" aria-label="Search judgments" placeholder="Search by case, court or year">
-    <div id="libList" tabindex="0" role="region" aria-label="Judgments" style="margin-top:12px;max-height:calc(100vh - 360px);min-height:320px;overflow-y:auto"></div>
-  </div>
-  <div class="row"><span id="autoState" role="status">Loading…</span><button class="btn ghost" id="autoNow">Look for new judgments now</button></div>
-  <div id="autoErr"></div>
-  <details><summary>Add a judgment yourself</summary>
-    <div class="grid">
-      <div class="card"><h2>From a link</h2>
-        <input id="url" aria-label="Link" placeholder="Indian Kanoon page or judgment PDF">
-        <div class="row"><input id="urlCite" aria-label="Citation" placeholder="Citation (optional)" style="flex:1"><button class="btn" id="fetchUrl">Add</button></div>
-        <p class="small">Pages behind a login will not open.</p></div>
-      <div class="card"><h2>From a file or text</h2>
+  <h1>Source library</h1>
+  <p class="sub">Judgments the checker trusts. Quotes are matched against these texts, paragraph by paragraph.</p>
+  <div class="grid">
+    <div>
+      <div class="card" style="margin-bottom:22px">
+        <h2>Automatic import</h2>
+        <p id="autoState" role="status">Loading…</p>
+        <div class="row"><button class="btn" id="autoNow">Import now</button></div>
+        <p class="small">Finds new judgments for the topics you follow once a day while the app is running. Cases cited in an answer you verify are looked up too, and imported only when the parties and year match exactly.</p>
+        <div id="autoErr"></div>
+      </div>
+      <details><summary>Add a judgment yourself (link, PDF or text)</summary>
+      <div class="card">
+        <h2>Import from a link</h2>
+        <input id="url" placeholder="https://indiankanoon.org/doc/…  or a judgment PDF link">
+        <div class="row"><input id="urlCite" placeholder="Citation, e.g. (2014) 8 SCC 273" style="flex:1"><button class="btn" id="fetchUrl">Fetch</button></div>
+        <p class="small">Fetches one public page when you click. Pages behind a captcha or login won't import. Bulk ingestion should use a licensed API.</p>
+      </div>
+      <div class="card" style="margin-top:22px">
+        <h2>Or upload / paste</h2>
         <div class="form">
-          <input id="t" class="full" aria-label="Case name" placeholder="Case name">
-          <input id="c" aria-label="Court" placeholder="Court"><input id="y" aria-label="Year" placeholder="Year">
-          <input id="ci" class="full" aria-label="Citation" placeholder="Citation">
-          <input id="file" class="full" aria-label="File" type="file" accept=".pdf,.txt">
-          <textarea id="txt" class="full" aria-label="Judgment text" style="min-height:120px" placeholder="Or paste the judgment text"></textarea>
+          <input id="t" class="full" placeholder="Case name, e.g. Arnesh Kumar v. State of Bihar">
+          <input id="c" placeholder="Court"><input id="y" placeholder="Year">
+          <input id="ci" class="full" placeholder="Citation">
+          <input id="file" class="full" type="file" accept=".pdf,.txt">
+          <textarea id="txt" class="full" style="min-height:140px" placeholder="…or paste the judgment text"></textarea>
         </div>
-        <div class="row"><button class="btn" id="addDoc">Add</button></div></div>
+        <div class="row"><button class="btn" id="addDoc">Add to library</button></div>
+      </div>
+      </details>
+      <div id="libErr"></div>
     </div>
-  </details>
-  <div id="libErr"></div>
+    <div class="card"><h2>In the library <span id="libCount"></span></h2>
+      <input id="libFind" type="search" aria-label="Search the library" placeholder="Search by case, court, year or topic number">
+      <div id="libList" tabindex="0" role="region" aria-label="Judgments" style="margin-top:12px;max-height:calc(100vh - 270px);min-height:300px;overflow-y:auto"></div></div>
+  </div>
 </section>
 
-<section id="v-updates" class="hidden"><div class="narrow">
-  <h1>New judgments</h1>
-  <p class="sub">Follow a topic and its new judgments are collected for you once a day. Courts upload late, so check the date shown.</p>
-  <div class="row" style="margin:0 0 20px"><input id="topic" aria-label="New topic" placeholder="Topic to follow, e.g. RERA refund for delayed possession" style="flex:1;min-width:220px"><button class="btn" id="addTopic">Follow topic</button></div>
-  <div id="topicErr"></div>
-  <div class="card" style="padding-block:6px" id="updList"></div>
-</div></section>
+<!-- UPDATES -->
+<section id="v-updates" class="hidden">
+  <h1>Latest updates</h1>
+  <p class="sub">Newest judgments found for each topic you follow. Checked automatically once a day, and new judgments go into the library. Add any topic to follow it.</p>
+  <div class="card" style="margin-bottom:22px"><div class="row"><input id="topic" aria-label="New topic" placeholder="Follow a topic, e.g. RERA refund for delayed possession" style="flex:1"><button class="btn" id="addTopic">Add topic</button></div><div id="topicErr"></div></div>
+  <div id="updList"></div>
+  <p class="small">Source: Indian Kanoon search, one request at a time. Courts upload late, so this is never real-time: always read "last checked". Production should use a licensed API.</p>
+</section>
 
+<!-- LAWS -->
 <section id="v-laws" class="hidden">
-  <h1>Law changes</h1>
-  <p class="sub">Old sections and what replaced them. These are applied to every answer.</p>
-  <div class="card"><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
-  <h2 style="margin-top:36px">Reported recently</h2><p class="small" id="lawState"></p>
-  <div class="card"><table><thead><tr><th>Law</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawFound"></tbody></table></div>
+  <h1>Law changes we track</h1>
+  <p class="sub">Amendments and new laws are looked up automatically once a day and used in answers.</p>
+  <div class="card" style="margin-bottom:22px"><h2>Found automatically</h2><p class="small" id="lawState"></p><table><thead><tr><th>Law</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawFound"></tbody></table></div>
+  <div class="card"><h2>Checked table: old sections and what replaced them</h2><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
 </section>
 </main>
 <footer class="credits small">Every answer needs an advocate's review. Not legal advice. Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>.</footer>
+</div>
+</div>
 
 <script>
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s), esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const when=d=>new Date(d).toLocaleString("en-IN",{day:"numeric",month:"long",hour:"numeric",minute:"2-digit"});
 const link=u=>/^https?:\/\//.test(u||"")?esc(u):"";
+function look(){  // the open answer has its own look
+  const on=!$("#qhead").classList.contains("hidden")&&!$("#v-ask").classList.contains("hidden");
+  $("#css-answer").media=on?"all":"not all";$("#css-app").media=on?"not all":"all";
+}
 function go(view){
   $$(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
   ["ask","verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==view));
-  window.scrollTo(0,0);
+  look();window.scrollTo(0,0);
   if(view==="library")loadLib(); if(view==="laws")loadLaws(); if(view==="updates")loadUpd();
 }
 $$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));
-$("#home").onclick=()=>{go("ask");if(!busy)newQuestion()};
+$(".side [data-view=ask]").onclick=()=>{go("ask");if(OPEN&&!busy)newQuestion()};
 async function api(url,opt={}){opt.headers={...(opt.headers||{}),"X-Justifi":"1"};const r=await fetch(url,opt);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||("Error "+r.status));return j}
 const post=(url,body)=>api(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
 async function copy(b,text,html){  // the button says what happened
@@ -252,7 +339,7 @@ const about=s=>[s.court,named(s.doc).date,s.para?"para "+s.para:""].filter(Boole
 const full=s=>[named(s.doc).name,about(s)].filter(Boolean).join(", ");
 
 /* ---------- Research ---------- */
-const STAGES=[["search","Planning the research"],["read","Reading the judgments"],["write","Writing the answer"]];
+const STAGE={search:"Planning the search…",read:"Searching Indian Kanoon and Vaquill, and reading the judgments…",write:"Writing the answer…"};
 const plain=(l,t="ul")=>`<${t}>${l.map(x=>`<li>${esc(x)}</li>`).join("")}</${t}>`;
 const sec=(t,l,f)=>l.length?`<h3>${t}</h3>${f(l)}`:"";
 let SAVED=[],busy=false;
@@ -260,20 +347,20 @@ const sameQ=q=>q.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 async function loadSaved(){
   SAVED=await api("/api/answers");
   $("#savedCard").classList.toggle("hidden",!SAVED.length||!$("#qhead").classList.contains("hidden"));
-  $("#savedList").innerHTML=SAVED.map(r=>`<li><button class="open" data-open="${r.id}"><span>${esc(r.question)}</span><small class="small">${when(r.saved)}${r.draft?` <b class="confirm">Draft, ask again for a full answer</b>`:""}${r.followups?`, ${r.followups} follow-up${r.followups>1?"s":""}`:""}</small></button><button class="quiet" data-drop="${r.id}" aria-label="Remove: ${esc(r.question.slice(0,60))}">Remove</button></li>`).join("");
+  $("#savedList").innerHTML=`<table><tbody>${SAVED.map(r=>`<tr><td>${esc(r.question)}<div class="small">Saved ${new Date(r.saved).toLocaleString("en-IN")}${r.draft?` <span class="confirm">Draft, ask again for a full answer</span>`:""}${r.followups?`, ${r.followups} follow-up${r.followups>1?"s":""}`:""}</div></td><td><button class="btn ghost" data-open="${r.id}">Open</button> <button class="btn ghost" data-drop="${r.id}">Remove</button></td></tr>`).join("")}</tbody></table>`;
   $$("[data-open]").forEach(b=>b.onclick=()=>openSaved(b.dataset.open));
   $$("[data-drop]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this saved answer and its follow-ups?")){await api("/api/answers/"+b.dataset.drop,{method:"DELETE"});loadSaved()}});
 }
 function newQuestion(){
   OPEN=null;  closeProof();$("#q").value="";$("#askErr").innerHTML="";
-  ["#ans","#qhead"].forEach(s=>$(s).classList.add("hidden"));$("#askBox").classList.remove("hidden");
+  ["#ans","#qhead"].forEach(s=>$(s).classList.add("hidden"));$("#askBox").classList.remove("hidden");look();
   loadSaved();window.scrollTo(0,0);$("#q").focus();
 }
 async function showPassages(){  // no AI needed: search the judgments and Acts already saved
-  const l=await post("/api/passages",{question:$("#q").value}).catch(()=>[]);
+  const l=await api("/api/passages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:$("#q").value})}).catch(()=>[]);
   if(!l.length)return;
-  $("#ans").innerHTML=`<div class="doc"><h2>Closest paragraphs in your judgments</h2><p class="small">A word search, not an answer. Some may not be relevant.</p>
-   ${l.map(p=>`<h3>${link(p.url)?`<a href="${link(p.url)}" target="_blank" rel="noopener">${esc(named(p.doc).name)}</a>`:esc(named(p.doc).name)}</h3><p class="small">${esc(about({...p,para:p.n}))}</p><p style="font-family:var(--serif)">${esc(p.text.length>600?p.text.slice(0,600)+"…":p.text)}</p>`).join("")}</div>`;
+  $("#ans").innerHTML=`<div class="doc"><h3>Closest passages in the source library</h3><p class="small">This is a word search of saved judgments and Acts, not an answer. Some results may not be relevant.</p>
+   ${l.map(p=>`<p><b>${link(p.url)?`<a href="${link(p.url)}" target="_blank" rel="noopener">${esc(p.doc)} ↗</a>`:esc(p.doc)}</b>${p.n?` <span class="small">para ${esc(String(p.n))}</span>`:""}${p.court?` <span class="small">${esc(p.court)}</span>`:""}<br>${esc(p.text.length>600?p.text.slice(0,600)+"…":p.text)}</p>`).join("")}</div>`;
   $("#ans").classList.remove("hidden");
 }
 async function openSaved(id){
@@ -284,9 +371,9 @@ async function openSaved(id){
 $("#ask").onclick=()=>{const hit=SAVED.find(r=>sameQ(r.question)===sameQ($("#q").value));hit?openSaved(hit.id):askNew()};
 $("#q").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!busy)$("#ask").click()};
 async function askNew(){
-  const b=$("#ask"),t0=Date.now(),bar=$("#askState");$("#askErr").innerHTML="";b.disabled=busy=true;closeProof();
+  const b=$("#ask"),t0=Date.now();$("#askErr").innerHTML="";b.disabled=busy=true;closeProof();
   ["#ans","#qhead","#savedCard"].forEach(s=>$(s).classList.add("hidden"));$("#askBox").classList.remove("hidden");window.scrollTo(0,0);
-  let shown="";
+  look();
   try{
     const {id}=await post("/api/research",{question:$("#q").value});
     for(;;){
@@ -294,19 +381,17 @@ async function askNew(){
       if(j.status==="failed")throw new Error(j.error);
       if(j.status==="done"){showAnswer(j.result);if($("#v-ask").offsetHeight)window.scrollTo(0,0);break}
       showEarly(j);
-      const at=STAGES.findIndex(s=>s[0]===j.stage);
-      if(shown!==j.stage){shown=j.stage;bar.innerHTML=STAGES.map((s,i)=>`<li class="${i<at?"was":i===at?"on":""}">${s[1]}</li>`).join("")+'<li id="secs" aria-hidden="true"></li>';bar.classList.remove("hidden")}
-      $("#secs").textContent=Math.round((Date.now()-t0)/1000)+" s";
+      $("#askState").textContent=`${STAGE[j.stage]} ${Math.round((Date.now()-t0)/1000)}s`;
       await new Promise(r=>setTimeout(r,1500));
     }
   }catch(e){$("#ans").classList.add("hidden");$("#askErr").innerHTML=`<div class="err">${esc(e.message)}</div>`;await showPassages()}
-  finally{b.disabled=busy=false;bar.classList.add("hidden");loadSaved()}
+  finally{b.disabled=busy=false;$("#askState").textContent="";loadSaved()}
 }
 function showEarly(j){  // something useful to read while the rest is written
   if(!j.found&&!j.early)return;
   const e=j.early||{};
-  $("#ans").innerHTML=`<div class="doc">${e.plain_summary?`<h2>Layman Summary</h2><div class="lay">${plain(e.plain_summary)}</div>`:""}${e.short_answer?`<h3>Short answer</h3><p class="lead">${esc(e.short_answer)}</p><p class="small">The full answer is being written. Quotes are checked at the end.</p>`:""}
-   ${j.found&&j.found.length?`<h3>Reading ${j.found.length} judgments and sections</h3><ul class="found">${j.found.map(f=>`<li>${esc(named(f.title).name)}</li>`).join("")}</ul>`:""}</div>`;
+  $("#ans").innerHTML=`<div class="doc">${e.short_answer?`<p><span class="confirm" style="margin:0">Still writing. Citations and quotes are checked at the end.</span></p><p class="lead">${esc(e.short_answer)}</p>`:""}
+   ${e.plain_summary?`<div class="lay">${plain(e.plain_summary)}</div>`:""}${j.found&&j.found.length?`<h3>Judgments and sections found (${j.found.length})</h3><ul class="found">${j.found.map(f=>`<li>${esc(f.title)}</li>`).join("")}</ul>`:""}</div>`;
   $("#ans").classList.remove("hidden");
 }
 
@@ -342,13 +427,14 @@ function showAnswer(a){
     return `<li>${btn(k,"name",esc(named(r.doc).name))} <span class="small">${esc([r.court,named(r.doc).date,via(r.url)?"from Vaquill":""].filter(Boolean).join(", "))}</span></li>`}).join("")}</ol>`+sec("Further reading",a.further_reading,l=>links(l,x=>esc(x.title)))]);
 
   // Follow-ups name the case instead of a number, because the numbers belong to the answer above
-  const drawTurn=t=>`<div class="turn"><p class="asked">${esc(t.question)}</p><p class="said">${esc(t.answer)}</p>
-   ${t.points.length?`<ul>${t.points.map(x=>`<li>${esc(x.text)}<div>${x.sources.length?once(x.sources).map(s=>btn(add(s),"name",esc(named(s.doc).name))).join(" "):'<span class="confirm">No source found. Confirm this.</span>'}</div></li>`).join("")}</ul>`:""}
-   ${t.warnings.length||t.check.length?`<h3>Check before relying on this</h3>${plain([...t.warnings,...t.check])}`:""}</div>`;
+  const drawTurn=t=>`<div class="turn"><p class="asked">${esc(t.question)}</p><div class="reply"><p class="said">${esc(t.answer)}</p>
+   ${t.points.length?`<ul>${t.points.map(x=>`<li>${esc(x.text)}<div>${x.sources.length?[...new Map(once(x.sources).map(s=>[named(s.doc).name.replace(/\W/g,"").toLowerCase(),s])).values()].map(s=>btn(add(s),"name",esc(named(s.doc).name))).join(" "):'<span class="confirm">No source found. Confirm this.</span>'}</div></li>`).join("")}</ul>`:""}
+   ${t.warnings.length||t.check.length?`<h3>Check before relying on this</h3>${plain([...t.warnings,...t.check])}`:""}</div></div>`;
   if(a.id)parts.push(["Ask more about this answer","Ask more",`<div id="turns">${(a.chat||[]).map(drawTurn).join("")}</div>
    <div class="noprint"><div class="starters">${["What is the other side’s strongest argument?","Which documents and evidence do I need?","Draft a short note to the client"].map(x=>`<button>${x}</button>`).join("")}</div>
-   <textarea id="more-q" aria-label="Follow-up question" placeholder="Change a fact, test an argument or ask for a draft"></textarea>
-   <div class="row"><button class="btn" id="more-ask">Ask</button><span class="small" id="more-state" role="status">Saved with this answer. Leave out client names.</span></div><div id="more-err"></div></div>`]);
+   <div class="composer"><textarea id="more-q" rows="1" aria-label="Follow-up question" placeholder="Ask a follow-up"></textarea>
+   <button id="more-ask" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div>
+   <p class="small" id="more-state">Saved with this answer. Leave out client names.</p><div id="more-err"></div></div>`]);
 
   $("#qhead").innerHTML=`<div><h1 class="cut" id="qtext">${esc(a.question)}</h1><button class="quiet noprint hidden" id="more" style="padding-left:0">Show full question</button></div>
    <div class="tools"><button class="btn" id="copyNote">Copy as note</button>${a.id?`<a class="btn ghost" href="#p${parts.length-1}">Ask more</a>`:""}<button class="btn ghost" id="print">Print or save PDF</button><button class="btn ghost" id="new">New question</button></div>`;
@@ -357,7 +443,7 @@ function showAnswer(a){
    ${a.warnings.length?`<p class="note">${a.warnings.map(esc).join("<br>")}</p>`:""}
    ${parts.map((p,i)=>`<section id="p${i}"><h2>${p[0]}</h2>${p[2]}</section>`).join("")}</div>
    <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>. <button class="quiet noprint" id="again">Write a new answer</button></div>`;
-  $("#askBox").classList.add("hidden");$("#savedCard").classList.add("hidden");$("#qhead").classList.remove("hidden");$("#ans").classList.remove("hidden");
+  $("#askBox").classList.add("hidden");$("#savedCard").classList.add("hidden");$("#qhead").classList.remove("hidden");$("#ans").classList.remove("hidden");look();
   const qt=$("#qtext"),more=$("#more");more.classList.toggle("hidden",qt.scrollHeight<=qt.clientHeight+2);
   more.onclick=()=>{more.textContent=qt.classList.toggle("cut")?"Show full question":"Show less"};
   $("#new").onclick=newQuestion;$("#print").onclick=()=>print();
@@ -366,19 +452,27 @@ function showAnswer(a){
   $("#ans").onclick=e=>{const b=e.target.closest("[data-k]");if(b)showProof(+b.dataset.k)};
   if(a.id){
     $$(".starters button").forEach(b=>b.onclick=()=>{$("#more-q").value=b.textContent;$("#more-ask").click()});
-    $("#more-q").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey))$("#more-ask").click()};
+    $("#more-q").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();$("#more-ask").click()}};
+    $("#more-q").oninput=e=>{const b=e.target;b.style.height="";b.style.height=Math.min(220,Math.max(42,b.scrollHeight))+"px"};
     $("#more-ask").onclick=()=>askMore(a,drawTurn);
   }
   const first=CITES.findIndex(c=>c.quote);
-  if(first>=0&&innerWidth>1100&&$("#v-ask").offsetHeight)showProof(first,true);  // the proof is already there
+  if(first>=0&&innerWidth>1180&&$("#v-ask").offsetHeight)showProof(first,true);  // the proof is already there
+}
+function flow(box){  // the reply appears word by word, in two seconds at most
+  const w=document.createTreeWalker(box,NodeFilter.SHOW_TEXT),l=[];while(w.nextNode())if(w.currentNode.data.trim())l.push(w.currentNode);
+  const words=l.map(t=>t.data.split(/(?<=\s)(?=\S)/)),step=Math.min(22,2000/words.flat().length);let i=0;
+  l.forEach((t,k)=>t.replaceWith(...words[k].map(x=>{const e=document.createElement("span");e.className="w";e.textContent=x;e.style.animationDelay=Math.round(i++*step)+"ms";return e})));
 }
 async function askMore(a,drawTurn){
-  const q=$("#more-q").value.trim(),here=()=>OPEN===a,state=$("#more-state"),idle=state.textContent;
-  const SAY={search:"Reading your question…",read:"Looking for more judgments…",write:"Writing the reply…"};
-  if(!q)return $("#more-q").focus();
-  const lock=on=>$$("#more-ask,.starters button").forEach(b=>b.disabled=on);
-  lock(true);$("#more-err").innerHTML="";
-  let shown="";
+  const box=$("#more-q"),q=box.value.trim(),here=()=>OPEN===a,seen=()=>here()&&$("#v-ask").offsetHeight;
+  const SAY={search:"Reading your question",read:"Looking for more judgments",write:"Writing the reply"};
+  if(!q)return box.focus();
+  const lock=on=>$$("#more-ask,.starters button").forEach(b=>b.disabled=on),size=()=>box.oninput({target:box});
+  lock(true);$("#more-err").innerHTML="";box.value="";size();
+  $("#turns").insertAdjacentHTML("beforeend",`<div class="turn"><p class="asked in">${esc(q)}</p><div class="think" role="status"><i aria-hidden="true">§</i><span>${SAY.search}</span></div></div>`);
+  const now=$("#turns").lastElementChild,say=now.querySelector(".think span");
+  now.scrollIntoView({block:"start",behavior:"smooth"});
   try{
     const {id}=await post(`/api/answers/${a.id}/chat`,{question:q});
     while(here()){  // if another answer is opened, the reply is still saved and shows when this one is opened again
@@ -387,16 +481,15 @@ async function askMore(a,drawTurn){
       if(!here())return;
       if(j.status==="done"){
         a.chat=[...(a.chat||[]),j.result];
-        $("#turns").insertAdjacentHTML("beforeend",drawTurn(j.result));
-        if($("#more-q").value.trim()===q)$("#more-q").value="";
-        if($("#v-ask").offsetHeight)$("#turns").lastElementChild.scrollIntoView({block:"start"});
+        now.outerHTML=drawTurn(j.result);
+        if(seen())flow($("#turns").lastElementChild.querySelector(".reply"));
         return;
       }
-      if(shown!==j.stage){shown=j.stage;state.innerHTML='<span class="spin"></span>'+SAY[j.stage]}
+      if(SAY[j.stage]&&say.textContent!==SAY[j.stage])say.textContent=SAY[j.stage];
       await new Promise(r=>setTimeout(r,1200));
     }
-  }catch(e){if(here())$("#more-err").innerHTML=`<div class="err">${esc(e.message)}</div>`}
-  finally{if(here()){lock(false);state.textContent=idle}}
+  }catch(e){if(here()){now.remove();if(!box.value){box.value=q;size()}$("#more-err").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
+  finally{if(here())lock(false)}
 }
 /* The whole answer as a note for a file or an email: each point followed by its authority */
 function note(a){
@@ -418,7 +511,7 @@ function closeProof(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&at>=0)closeProof()});
 function fitProof(){  // its buttons stay on screen before and after scrolling
-  const p=$("#proof");if(at>=0)p.style.height=innerWidth>1100?Math.max(320,innerHeight-Math.max($("#split").getBoundingClientRect().top,76)-16)+"px":"";
+  const p=$("#proof");if(at>=0)p.style.height=innerWidth>1180?Math.max(320,innerHeight-Math.max($("#split").getBoundingClientRect().top,16)-16)+"px":"";
 }
 addEventListener("scroll",fitProof,{passive:true});addEventListener("resize",fitProof);
 async function showProof(k,auto=false){
@@ -453,42 +546,58 @@ async function showProof(k,auto=false){
 }
 loadSaved();
 
-/* ---------- Check an answer ---------- */
+/* ---------- Check an AI answer ---------- */
 $("#loadSample").onclick=async()=>{$("#answer").value=(await api("/api/sample")).answer};
+
+let timer;
 $("#run").onclick=async()=>{
-  const btn=$("#run"),st=$("#steps"),say=["Reading the citations…","Checking each one against its source…","Writing the corrected version…"];
-  $("#err").innerHTML="";btn.disabled=true;let i=0;st.textContent=say[0];st.classList.remove("hidden");
-  const timer=setInterval(()=>{if(i<2)st.textContent=say[++i]},4000);
-  try{render(await post("/api/verify",{answer:$("#answer").value}))}
+  const answer=$("#answer").value; $("#err").innerHTML="";
+  const btn=$("#run"); btn.disabled=true; btn.innerHTML='<span class="spin"></span>Checking…';
+  $("#steps").classList.remove("hidden"); let i=1; const mark=()=>["s1","s2","s3"].forEach((s,k)=>$("#"+s).classList.toggle("on",k<i));
+  mark(); timer=setInterval(()=>{if(i<3){i++;mark()}},4000);
+  try{render(await api("/api/verify",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({answer})}))}
   catch(e){$("#err").innerHTML=`<div class="err">${esc(e.message)}</div>`}
-  finally{clearInterval(timer);btn.disabled=false;st.classList.add("hidden")}
+  finally{clearInterval(timer);btn.disabled=false;btn.textContent="Run check";$("#steps").classList.add("hidden")}
 };
+
 let last;
 function render(r){
-  last=r;const c=r.counts;
-  $("#result").innerHTML=`<div class="verdict">${esc(r.verdict)}</div><p class="small" style="margin:4px 0 0">Score ${r.score} out of 100</p>
-   <div class="chips"><span class="chip ok">${c.ok} verified</span><span class="chip outdated">${c.outdated} wrong or outdated</span><span class="chip unverified">${c.unverified} unverified</span><span class="chip warning">${c.warning} to check</span></div>
-   <div class="tabs"><button class="tab active" data-t="find">What was checked (${r.findings.length})</button><button class="tab" data-t="clean">Corrected answer</button></div><div id="pane"></div>`;
-  $$(".tab").forEach(t=>t.onclick=()=>{$$(".tab").forEach(x=>x.classList.toggle("active",x===t));pane(t.dataset.t)});
-  pane("find");
+  last=r; const c=r.counts, col=r.score>=85?"var(--ok)":r.score>=60?"var(--warn)":"var(--bad)";
+  $("#result").innerHTML=`
+   <div class="score"><div class="ring" style="background:conic-gradient(${col} ${r.score*3.6}deg,#eee 0)"><span>${r.score}</span></div>
+    <div><div class="verdict">${esc(r.verdict)}</div><div class="meta">${esc(r.question)}</div>
+    <div class="chips"><span class="chip ok">${c.ok} verified</span><span class="chip outdated">${c.outdated} wrong / outdated</span>
+    <span class="chip unverified">${c.unverified} unverified</span><span class="chip warning">${c.warning} warnings</span></div></div></div>
+   <div class="tabs"><button class="tab active" data-t="clean">Clean answer</button><button class="tab" data-t="find">Findings (${r.findings.length})</button></div>
+   <div id="pane"></div><p class="small" style="margin-top:14px">Model: ${esc(r.model)} · Checked ${new Date().toLocaleString("en-IN")}</p>`;
+  document.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===t));pane(t.dataset.t)});
+  pane("clean");
 }
 function pane(t){
   const r=last;
-  if(t==="find"){$("#pane").innerHTML=r.findings.map(f=>`<div class="f"><span class="ref">${esc(f.ref)}</span><span class="chip ${esc(f.status)}">${esc(f.label)}</span>${f.confirm?' <span class="confirm">Confirm this</span>':""}<div class="d">${esc(f.detail)}${link(f.link)?` <a href="${link(f.link)}" target="_blank" rel="noopener">Open source</a>`:""}</div></div>`).join("")||'<div class="empty">Nothing to check.</div>';return}
+  if(t==="find"){ $("#pane").innerHTML=r.findings.map(f=>`<div class="f ${f.status}"><div class="top"><span class="ref">${esc(f.ref)}</span><span class="kind">${esc(f.kind)}</span></div>
+    <div><span class="chip ${f.status}">${esc(f.label)}</span>${f.confirm?'<span class="confirm">Needs confirmation</span>':""}</div><div class="d">${esc(f.detail)}${f.link?` <a href="${esc(f.link)}" target="_blank" rel="noopener">Open source ↗</a>`:""}</div></div>`).join("")||'<div class="empty">Nothing to check.</div>'; return;}
   const a=r.clean;
-  $("#pane").innerHTML=`<div class="doc"><h3>Short answer</h3><p>${esc(a.short_answer)}</p><h3>Governing law</h3>${plain(a.governing_law)}
-   <h3>Authorities</h3><ul>${a.authorities.map(x=>`<li><b>${esc(x.name)}</b> <span class="chip ${x.status==="verified"?"ok":"unverified"}">${esc(x.status)}</span><br>${esc(x.point)}</li>`).join("")||"<li>None verified.</li>"}</ul>
-   <h3>Application to the facts</h3><p>${esc(a.application)}</p>${sec("Open points",a.caveats,plain)}</div><div class="row"><button class="btn" id="copyClean">Copy corrected answer</button></div>`;
-  $("#copyClean").onclick=e=>copy(e.target,$("#pane .doc").innerText);
+  $("#pane").innerHTML=`<div class="doc"><h3>Short answer</h3><p class="lead">${esc(a.short_answer)}</p>
+   <h3>Governing law</h3><ul>${a.governing_law.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+   <h3>Authorities</h3><ul>${a.authorities.map(x=>`<li><b>${esc(x.name)}</b><span class="badge ${x.status==="verified"?"ok":"unverified"}">${esc(x.status)}</span><br>${esc(x.point)}</li>`).join("")||"<li>None verified.</li>"}</ul>
+   <h3>Application to the facts</h3><p>${esc(a.application)}</p>
+   ${a.caveats.length?`<h3>Open points before publishing</h3><ul>${a.caveats.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`:""}</div>
+   <div class="row"><button class="btn ghost" id="copy">Copy clean answer</button></div>`;
+  $("#copy").onclick=()=>{navigator.clipboard.writeText($("#pane .doc").innerText);$("#copy").textContent="Copied"};
 }
 
-/* ---------- Judgments ---------- */
-let autoTimer,autoWas=false,LIB=[];
+/* ---------- Source library, updates, laws ---------- */
+$("#addTopic").onclick=async()=>{$("#topicErr").innerHTML="";
+  try{await api("/api/topics",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:$("#topic").value})});$("#topic").value="";loadUpd();setTimeout(loadUpd,40000)}
+  catch(e){$("#topicErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
+let autoTimer,autoWas=false;
 async function loadAuto(){
   clearTimeout(autoTimer);
   const s=await api("/api/autoimport");
   $("#autoNow").disabled=s.running;
-  $("#autoState").textContent=s.running?"Looking for new judgments. You can keep working.":(s.enabled?"New judgments are added once a day. ":"The daily check is off. ")+(s.last_run?`Last check ${when(s.last_run)}: ${s.added.length} added.`:"");
+  $("#autoState").textContent=s.running?"Importing now. This takes a few minutes; you can keep working."
+    :(s.enabled?"On. ":"Daily import is off. ")+(s.last_run?`Last run ${new Date(s.last_run).toLocaleString("en-IN")}: ${s.added.length} judgment(s) added.`:"Not run yet.");
   $("#autoErr").innerHTML=!s.running&&s.errors.length?`<div class="err">${s.errors.map(esc).join("<br>")}</div>`:"";
   if(s.running||autoWas)refreshList();
   autoWas=s.running;
@@ -496,56 +605,52 @@ async function loadAuto(){
 }
 $("#autoNow").onclick=async()=>{$("#autoNow").disabled=true;await api("/api/autoimport",{method:"POST"});setTimeout(loadAuto,500)};
 async function loadLib(){await refreshList();loadAuto()}
-async function refreshList(){LIB=(await api("/api/library")).reverse();drawLib()}
+let LIB=[];
+async function refreshList(){
+  LIB=(await api("/api/library")).reverse();drawLib();
+}
 function drawLib(){
   const w=$("#libFind").value.toLowerCase().split(/\s+/).filter(Boolean);
-  const l=LIB.filter(d=>{const t=[d.title,named(d.title).name,d.court,d.year,d.citation].join(" ").toLowerCase();return w.every(x=>t.includes(x))});
-  $("#libCount").textContent=w.length?`${l.length} of ${LIB.length}`:LIB.length;
-  $("#libList").innerHTML=l.length?`<table><tbody>${l.map(d=>`<tr><td><b>${link(d.url)?`<a href="${link(d.url)}" target="_blank" rel="noopener">${esc(named(d.title).name)}</a>`:esc(named(d.title).name)}</b><div class="small">${esc([d.court,named(d.title).date||d.year,d.citation].filter(Boolean).join(", "))}</div></td><td style="text-align:right"><button class="quiet" data-del="${esc(d.id)}" aria-label="Remove ${esc(d.title)}">Remove</button></td></tr>`).join("")}</tbody></table>`:`<div class="empty">${LIB.length?"No judgment matches. Try fewer words.":"No judgments yet. Ask a question and they are added for you."}</div>`;
+  const l=LIB.filter(d=>{const t=[d.title,d.court,d.year,d.citation,d.issue?"topic "+d.issue:""].join(" ").toLowerCase();return w.every(x=>t.includes(x))});
+  $("#libCount").textContent=w.length?`(${l.length} of ${LIB.length})`:`(${LIB.length})`;
+  $("#libList").innerHTML=l.length?`<table><thead><tr><th>Case</th><th>Paras</th><th></th></tr></thead><tbody>${l.map(d=>`<tr><td>${d.issue?`<span class="itag">Topic ${d.issue}</span>`:""}<b>${link(d.url)?`<a href="${link(d.url)}" target="_blank" rel="noopener">${esc(d.title)}</a>`:esc(d.title)}</b><div class="small">${esc([d.court,d.year,d.citation].filter(Boolean).join(" · "))}</div></td><td>${d.paragraph_count}</td><td><button class="btn ghost" onclick="del('${d.id}')">Remove</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No judgments yet. Import one with a link.</div>';
 }
-$("#libList").onclick=async e=>{const id=e.target.dataset.del;if(id&&confirm("Remove this judgment? Answers will no longer use it.")){await api("/api/library/"+id,{method:"DELETE"});loadLib()}};
 $("#libFind").oninput=drawLib;
+async function del(id){if(!confirm("Remove this judgment? Answers will no longer use it."))return;await api("/api/library/"+id,{method:"DELETE"});loadLib()}
 $("#fetchUrl").onclick=async()=>{
-  const b=$("#fetchUrl");b.disabled=true;b.innerHTML='<span class="spin"></span>Adding';$("#libErr").innerHTML="";
-  try{await post("/api/library/url",{url:$("#url").value,citation:$("#urlCite").value});$("#url").value="";$("#urlCite").value="";loadLib()}
-  catch(e){$("#libErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}finally{b.disabled=false;b.textContent="Add"}
+  const b=$("#fetchUrl");b.disabled=true;b.innerHTML='<span class="spin"></span>Fetching';$("#libErr").innerHTML="";
+  try{await api("/api/library/url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:$("#url").value,citation:$("#urlCite").value})});$("#url").value="";$("#urlCite").value="";loadLib()}
+  catch(e){$("#libErr").innerHTML=`<div class="err">${esc(e.message)}</div>`} finally{b.disabled=false;b.textContent="Fetch"}
 };
 $("#addDoc").onclick=async()=>{
   const fd=new FormData();fd.append("title",$("#t").value);fd.append("court",$("#c").value);fd.append("year",$("#y").value);fd.append("citation",$("#ci").value);fd.append("text",$("#txt").value);
-  if($("#file").files[0])fd.append("file",$("#file").files[0]);$("#libErr").innerHTML="";
+  if($("#file").files[0])fd.append("file",$("#file").files[0]); $("#libErr").innerHTML="";
   try{await api("/api/library",{method:"POST",body:fd});["#t","#c","#y","#ci","#txt","#file"].forEach(s=>$(s).value="");loadLib()}
   catch(e){$("#libErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}
 };
-
-/* ---------- New judgments ---------- */
-$("#addTopic").onclick=async()=>{$("#topicErr").innerHTML="";
-  try{await post("/api/topics",{topic:$("#topic").value});$("#topic").value="";loadUpd();setTimeout(loadUpd,40000)}
-  catch(e){$("#topicErr").innerHTML=`<div class="err">${esc(e.message)}</div>`}};
 let UPD=[];
 async function loadUpd(){UPD=await api("/api/updates");drawUpd()}
 function drawUpd(){
-  const open=new Set([...$$(".topic[open]")].map(x=>x.id));
-  $("#updList").innerHTML=UPD.map(i=>{const n=i.results.filter(r=>r.new).length;return `<details class="topic" id="iss${i.id}" ${open.has("iss"+i.id)?"open":""}><summary><span>${esc(i.title)}</span><span class="small">${n?`<b>${n} new</b>`:i.last_checked?"Nothing new":"Not checked yet"}</span></summary>
-   <div class="in"><div class="err-slot"></div>${i.results.map(r=>`<div class="res"><div><a href="${link(r.url)}" target="_blank" rel="noopener">${esc(named(r.title).name)}</a><div class="small">${esc([named(r.title).date,r.source].filter(Boolean).join(", "))}</div></div>
-     ${r.imported?'<span class="chip ok">Saved</span>':`<button class="btn ghost" data-imp="${i.id}" data-url="${esc(r.url)}">Save</button>`}</div>`).join("")}
-   <div class="row"><button class="btn ghost" data-chk="${i.id}">Check now</button><span class="small">${i.last_checked?"Last checked "+when(i.last_checked):""}</span></div></div></details>`}).join("");
+  $("#updList").innerHTML=UPD.map(i=>`<div class="issue" id="iss${i.id}"><div class="hd"><div><div class="nm"><span>#${i.id}</span>${esc(i.title)}</div>
+   <div class="small">${i.in_library} judgment(s) in library · ${i.last_checked?"Last checked "+new Date(i.last_checked).toLocaleString("en-IN"):"Never checked"}</div></div>
+   <button class="btn ghost" onclick="chk(${i.id},this)">Check now</button></div>
+   <div class="err-slot"></div>
+   ${i.results.map(r=>`<div class="res"><div>${r.new?'<span class="newb">NEW</span>':""}<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.title)}</a><div class="small">${esc(r.source)}</div></div>
+     ${r.imported?'<span class="chip ok">In library</span>':`<button class="btn ghost" data-url="${esc(r.url)}" onclick="imp(${i.id},this.dataset.url,this)">Import</button>`}</div>`).join("")}</div>`).join("");
 }
-$("#updList").onclick=async e=>{
-  const b=e.target.closest("button");if(!b)return;
-  const id=+(b.dataset.chk||b.dataset.imp),was=b.textContent;b.disabled=true;b.textContent=b.dataset.chk?"Checking…":"Saving…";
-  try{
-    if(b.dataset.chk){const r=await api("/api/updates/"+id,{method:"POST"});UPD=UPD.map(x=>x.id===id?r:x);drawUpd()}
-    else{await post("/api/library/url",{url:b.dataset.url,issue:id});b.outerHTML='<span class="chip ok">Saved</span>'}
-  }catch(x){$("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(x.message)}</div>`;b.disabled=false;b.textContent=was}
-};
-
-/* ---------- Law changes ---------- */
+async function chk(id,b){b.disabled=true;b.innerHTML='<span class="spin" style="border-color:var(--navy);border-top-color:transparent"></span>Checking';
+  try{const r=await api("/api/updates/"+id,{method:"POST"});UPD=UPD.map(x=>x.id===id?r:x);drawUpd()}
+  catch(e){document.querySelector("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(e.message)}</div>`;b.disabled=false;b.textContent="Check now"}}
+async function imp(id,url,b){b.disabled=true;b.textContent="Importing…";
+  try{await api("/api/library/url",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url,issue:id})});b.outerHTML='<span class="chip ok">In library</span>'}
+  catch(e){b.disabled=false;b.textContent="Import";document.querySelector("#iss"+id+" .err-slot").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
 async function loadLaws(){
-  const j=await api("/api/laws"),day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"}):esc(d);
-  $("#lawState").textContent=j.last_checked?`Last checked ${when(j.last_checked)}. Confirm each one at its source before relying on it.`:"Not checked yet. The first check runs by itself.";
-  $("#lawFound").innerHTML=j.found.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)} ${link(r.url)?`<a href="${link(r.url)}" target="_blank" rel="noopener">Source</a>`:""}</td><td>${day(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
-  $("#lawRows").innerHTML=j.checked.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?' <span class="confirm">Confirm this</span>':""}</td><td>${day(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+  const j=await api("/api/laws");
+  $("#lawState").textContent=j.last_checked?"Last checked "+new Date(j.last_checked).toLocaleString("en-IN")+". Confirm each entry at its source before relying on it.":"Not checked yet. The first check runs by itself.";
+  $("#lawFound").innerHTML=j.found.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)} <a href="${link(r.url)}" target="_blank" rel="noopener">Source ↗</a></td><td style="white-space:nowrap">${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
+  $("#lawRows").innerHTML=j.checked.map(r=>`<tr><td><b>${esc(r.old)}</b></td><td>${esc(r.new)}${r.confirm?'<span class="confirm">confirm</span>':""}</td><td>${esc(r.from)}</td><td>${esc(r.topic)}</td></tr>`).join("");
 }
+loadSaved();
 </script>
 </body>
 </html>
