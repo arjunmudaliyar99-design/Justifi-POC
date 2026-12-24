@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 .playwright-mcp/
 *.png
+data/proof/
 .claude/
 data/autoimport.json
 data/answers.json

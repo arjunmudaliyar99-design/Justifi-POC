@@ -81,7 +81,12 @@ def fetch(url: str, retry: bool = True) -> dict:
         title = url.rsplit("/", 1)[-1].replace(".pdf", "")
         return {"title": title, "court": "", "year": "", "text": text}
 
-    soup = BeautifulSoup(r.text, "html.parser")
+    return parse(r.text, url)
+
+
+def parse(html: str, url: str) -> dict:
+    """Title, court, year and paragraphs of an Indian Kanoon page (or the same HTML from its API)."""
+    soup = BeautifulSoup(html, "html.parser")
     for tag in soup(["script", "style", "nav", "header", "footer"]):
         tag.decompose()
 
@@ -89,7 +94,7 @@ def fetch(url: str, retry: bool = True) -> dict:
     title = title.get_text(" ", strip=True) if title else url
     title = re.sub(r"\s*-\s*Indian Kanoon.*$", "", title)
 
-    body = soup.select_one(".judgments") or soup.select_one("article") or soup.body
+    body = soup.select_one(".judgments") or soup.select_one("article") or soup.body or soup
     # Keep paragraph breaks so judgment numbering survives.
     blocks = _act_blocks(body) or [{"anchor": el.get("id") or "", "text": el.get_text(" ", strip=True)}
                                    for el in body.find_all(["p", "pre", "blockquote", "h2", "h3"])]

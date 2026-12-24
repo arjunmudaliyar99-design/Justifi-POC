@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import answers, autoimport, engine, issues, lawchanges, library, research, scraper, statutes, updates  # noqa: E402
+from . import answers, autoimport, engine, issues, lawchanges, library, proof, research, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -76,6 +76,26 @@ def research_status(job_id: str):
 @app.post("/api/passages")
 def saved_passages(body: QuestionIn):
     return research.passages_only(body.question[:6000])
+
+
+class ProofIn(BaseModel):
+    url: str
+    quote: str = ""
+    para: str = ""
+    text: str = ""
+
+
+@app.post("/api/proof")
+def show_proof(body: ProofIn):
+    return proof.make(body.url, body.quote, body.para, body.text[:4000])
+
+
+@app.get("/api/proof/{key}")
+def proof_picture(key: str):
+    f = proof.image(key)
+    if not f:
+        raise HTTPException(404, "That picture is no longer available. Open the citation again.")
+    return FileResponse(f, media_type="image/png")
 
 
 @app.get("/api/answers")
