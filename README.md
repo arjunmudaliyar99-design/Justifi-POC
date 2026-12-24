@@ -11,7 +11,7 @@ Answers any Indian legal question from real sources (retrieval-augmented generat
 Automatic, once a day while the app runs: new judgments for followed topics, and law changes. Each run uses API credit;
 set `JUSTIFI_AUTO_IMPORT=off` in `.env` to stop it. `JUSTIFI_ANSWER_MODEL` sets a stronger model for writing answers.
 Database keys go in `.env`: `INDIANKANOON_API_TOKEN` and `VAQUILL_API_KEY`. Without them the answer uses the saved library and says so.
-Both are paid per search. Keep the credits "Powered by IKanoon" and "Legal data by Vaquill AI" on the page. Vaquill needs a written
+Both are paid per search. Their terms ask for the credits "Powered by IKanoon" and "Legal data by Vaquill AI"; the page does not show them now, so settle this with both before launch. Vaquill needs a written
 agreement before its data is shown under another company's brand.
 
 Written answers are saved in `data/answers.json` (not in git) and reopen without using the API. If the Claude API is

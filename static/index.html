@@ -18,10 +18,27 @@ body{margin:0}
 .nav:hover{background:#1f2e52}.nav.active{background:#24365f;color:#fff}
 .foot{margin-top:auto;font-size:11px;color:#8a93a8;padding:10px;line-height:1.5}
 .side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
-.nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits,.source-credit{display:none}/* the sidebar shows the credits the data providers require; phones and paper have no sidebar */
+.nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits{display:none}
+.hunt{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:center;background:#14213d;color:#fff;border-radius:14px;padding:28px 32px;font:15px/1.5 Inter,system-ui,sans-serif}.hunt.hidden{display:none}
+.hunt .q{margin:0 0 16px;font:600 19px/1.4 "Source Serif 4",Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stages{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:10px}.stages li{flex:1;color:#8f9bb8;font-size:13px}.stages li::before{content:"";display:block;height:3px;border-radius:3px;background:#2c3b60;margin-bottom:8px}
+.stages .done{color:#c9d1e4}.stages .done::before{background:#b8893b}.stages .now{color:#fff;font-weight:600}.stages .now::before{background:linear-gradient(90deg,#2c3b60 30%,#e3b765 50%,#2c3b60 70%) 0 0/300% 100%;animation:run 1.8s linear infinite}
+.hunt .state{margin:0;display:flex;justify-content:space-between;gap:12px;color:#c9d1e4}.hunt .clock{font-variant-numeric:tabular-nums}
+.look{margin:6px 0 0;min-height:1.5em;overflow-wrap:anywhere}.look span{display:inline-block;animation:arrive .45s ease-out}.hunt .look{color:#e3b765}
+.names{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.names span{background:#22315a;border-radius:6px;padding:4px 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.names .new{animation:arrive .5s ease-out both}
+.seal{display:block;width:100%;overflow:visible}.seal .ring{fill:none;stroke:currentColor;opacity:.18}.seal .turn-a{animation:turn 26s linear infinite}.seal .turn-b{animation:turn 40s linear infinite reverse}
+.seal .core{fill:#b8893b;animation:beat 2.2s ease-in-out infinite}.seal text{fill:#fff;font:600 30px "Source Serif 4",Georgia,serif;text-anchor:middle}
+.seal .scan{fill:none;stroke:#e3b765;stroke-width:2;stroke-linecap:round;stroke-dasharray:70 446;animation:turn 2.6s linear infinite}
+.seal .pt{animation:join .7s ease-out both}.seal .pt line{stroke:#e3b765;stroke-width:1.2;opacity:.55}.seal .pt circle{fill:#e3b765}
+.seal.writing .scan{display:none}.seal.writing .pt line{stroke-dasharray:5 6;opacity:.95;animation:inward .7s linear infinite}
+.hunt.brief{grid-template-columns:110px minmax(0,1fr);padding:18px 24px;margin-bottom:18px}.hunt.brief .names,.hunt.brief .q{display:none}
+@keyframes turn{to{transform:rotate(360deg)}}@keyframes beat{50%{transform:scale(1.09)}}@keyframes join{from{opacity:0}}@keyframes inward{to{stroke-dashoffset:11}}@keyframes run{from{background-position:100% 0}to{background-position:0 0}}@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:760px){.hunt,.hunt.brief{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}.hunt .seal{width:170px;margin:auto}.hunt.brief .seal{width:90px}}
+@media(prefers-reduced-motion:reduce){.seal *,.stages .now::before,.look span,.names .new{animation:none!important}.stages .now::before{background:#e3b765}}
+@media print{.hunt{display:none!important}}
 @media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
  .brand{width:100%}.tag,.foot{display:none}.nav{padding:8px 10px}.credits{display:block;padding:0 14px 20px;font:12px/1.5 Inter,sans-serif;color:#5f6473}}
-@media print{.side{display:none!important}.app{display:block}.source-credit{display:inline}}
+@media print{.side{display:none!important}.app{display:block}}
 </style>
 <style id="css-app">
 :root{--bg:#f6f5f1;--panel:#fff;--ink:#1c1f26;--muted:#6b7080;--line:#e4e2db;--navy:#14213d;--gold:#b8893b;
@@ -158,10 +175,10 @@ textarea{resize:vertical;line-height:1.5}
 .turn{scroll-margin-top:84px}
 .doc .asked{width:fit-content;max-width:85%;margin:0 0 18px auto;background:#efeee8;border-radius:18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .reply{font-family:var(--serif);font-size:16.5px}.reply .said{white-space:pre-wrap}.reply h3,.reply .name,.reply .confirm{font-family:var(--sans)}.reply .name{font-size:15px;margin-right:14px}
-.think{display:flex;align-items:center;gap:12px;font-family:var(--sans);color:var(--soft)}
-.think i{font:600 24px/1 var(--serif);color:var(--navy);animation:breathe 1.6s ease-in-out infinite}
-.think span{background:linear-gradient(90deg,var(--soft) 35%,#c3ccd1 50%,var(--soft) 65%) 0 0/250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sweep 2s linear infinite}
-@keyframes breathe{50%{transform:scale(1.25) rotate(12deg);opacity:.6}}@keyframes sweep{from{background-position:100% 0}to{background-position:-25% 0}}
+.think{display:flex;align-items:center;gap:18px;min-height:96px;font-family:var(--sans);color:var(--soft)}
+.think .seal{width:88px;flex:none;color:var(--navy)}.think .core{fill:var(--navy)}.think .pt line,.think .scan{stroke:var(--gold)}.think .pt circle{fill:var(--gold)}.think>div{min-width:0}.think .look{margin:2px 0 0;font-size:14px}
+.think .say{background:linear-gradient(90deg,var(--soft) 35%,#c3ccd1 50%,var(--soft) 65%) 0 0/250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sweep 2s linear infinite}
+@keyframes sweep{from{background-position:100% 0}to{background-position:-25% 0}}
 .asked.in{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
 .w{animation:word .35s ease-out both}@keyframes word{from{opacity:0}}
 .starters{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.starters button{background:var(--sheet);border:1px solid var(--rule);border-radius:999px;padding:7px 14px;font-size:15px;cursor:pointer;text-align:left}.starters button:hover{background:#f5f4ef}.starters button:disabled{opacity:.5;cursor:default}
@@ -195,7 +212,7 @@ textarea{resize:vertical;line-height:1.5}
 @media(max-width:1180px){.split.open{grid-template-columns:minmax(0,860px)}.proof{position:fixed;inset:0;height:auto;z-index:9;border-radius:0;border:0}.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){main{padding:24px 16px 40px}h1{font-size:26px}.qhead{flex-direction:column;gap:14px}.qhead h1{font-size:19px}
  .jump{padding:7px 18px;flex-wrap:nowrap}.doc{padding:22px 18px}.end{padding:14px 18px}.card{padding:18px}#ans,.proof{padding:0}.found{columns:1}.lay{padding:16px 18px;font-size:17px}td{overflow-wrap:anywhere}}
-@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.think i,.think span,.asked.in,.w{animation:none}.think span{color:var(--soft)}.flash{animation:none}}
+@media(prefers-reduced-motion:reduce){.spin{animation-duration:3s}.think .say,.asked.in,.w{animation:none}.think .say{color:var(--soft)}.flash{animation:none}}
 @media print{body{background:#fff}.proof,.jump,.tools,.credits,.noprint{display:none!important}main{padding:0}.split,.split.open{display:block}.card{border:0}.doc{padding:0;font-size:11.5pt}.end{padding:12px 0}
  .qhead h1.cut{display:block}.cite,.name,.lay{background:none!important;color:#000!important;text-decoration:none}.cite::before{content:"["}.cite::after{content:"]"}.cite{padding:0;margin:0;min-width:0}.lay{padding:0}.doc li{break-inside:avoid}h2,h3{break-after:avoid}}
 </style>
@@ -210,7 +227,7 @@ textarea{resize:vertical;line-height:1.5}
   <button class="nav" data-view="updates">↻&nbsp; Latest updates</button>
   <button class="nav" data-view="laws">§&nbsp; Law changes</button>
   <button class="nav" data-view="verify">✓&nbsp; Check an AI answer</button>
-  <div class="foot">Proof of concept. Every result needs advocate review before publication. Not legal advice.<br><br>Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener" style="color:inherit">IKanoon</a><br><a href="https://www.vaquill.ai" target="_blank" rel="noopener" style="color:inherit">Legal data by Vaquill AI</a></div>
+  <div class="foot">Proof of concept. Every result needs advocate review before publication. Not legal advice.</div>
 </div>
 <div>
 <main>
@@ -222,10 +239,10 @@ textarea{resize:vertical;line-height:1.5}
     <label for="q"><h2>Your question</h2></label>
     <textarea id="q" style="min-height:130px" placeholder="Include the key facts, dates and the State, e.g. A builder in Pune has delayed possession by three years…"></textarea>
     <div class="row"><button class="btn" id="ask">Get answer</button></div>
-    <p class="small" id="askState" role="status"></p>
     <div id="askErr"></div>
   </div>
   </div>
+  <div id="hunt" class="hunt hidden"></div>
   <div id="qhead" class="qhead hidden"></div>
   <div class="split" id="split"><article class="card hidden" id="ans"></article>
   <aside class="card proof hidden" id="proof" aria-label="Source of the citation" tabindex="-1"></aside></div>
@@ -307,7 +324,7 @@ textarea{resize:vertical;line-height:1.5}
   <div class="card"><h2>Checked table: old sections and what replaced them</h2><table><thead><tr><th>Old</th><th>Now</th><th>From</th><th>Subject</th></tr></thead><tbody id="lawRows"></tbody></table></div>
 </section>
 </main>
-<footer class="credits small">Every answer needs an advocate's review. Not legal advice. Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>.</footer>
+<footer class="credits small">Every answer needs an advocate's review. Not legal advice.</footer>
 </div>
 </div>
 
@@ -379,28 +396,61 @@ async function openSaved(id){
 }
 $("#ask").onclick=()=>{const hit=SAVED.find(r=>sameQ(r.question)===sameQ($("#q").value));hit?openSaved(hit.id):askNew()};
 $("#q").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!busy)$("#ask").click()};
+/* The seal: one gold point for each judgment or section really found. */
+const SEAL=`<svg class="seal" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="ring" r="54"/><circle class="ring" r="82"/><circle class="scan" r="82"/><g class="turn-a"></g><g class="turn-b"></g><circle class="core" r="25"/><text y="10">§</text></svg>`;
+function points(seal,n){
+  n=Math.min(n,24);const have=seal.querySelectorAll(".pt");
+  for(let i=have.length;i<n;i++){
+    const r=i%2?82:54,t=i*2.4,x=Math.cos(t),y=Math.sin(t),f=v=>v.toFixed(1);
+    seal.querySelector(i%2?".turn-b":".turn-a").insertAdjacentHTML("beforeend",`<g class="pt" data-i="${i}"><line x1="${f(x*r)}" y1="${f(y*r)}" x2="${f(x*27)}" y2="${f(y*27)}"/><circle cx="${f(x*r)}" cy="${f(y*r)}" r="4.5"/></g>`)}
+  have.forEach(p=>{if(+p.dataset.i>=n)p.remove()});
+}
+function cycle(el){  // shows one line after another; set(list, label) changes what it shows
+  let l=[],k=0,label="";
+  const next=()=>{if(l.length)el.innerHTML=`<span>${esc(label+l[k++%l.length])}</span>`},t=setInterval(next,2200);
+  return{set(list,lab){if(lab===label&&list.join()===l.join())return;const fresh=lab!==label;l=list;label=lab;if(!l.length)el.innerHTML="";else if(fresh||!el.textContent){k=0;next()}},stop(){clearInterval(t)}};
+}
+const titles=j=>(j.found||[]).map(f=>named(f.title).name);
+function hunt(q){  // the live panel for a new question
+  const h=$("#hunt"),t0=Date.now(),order=["search","read","write"],seen=new Set();
+  h.className="hunt";
+  h.innerHTML=`${SEAL}<div><p class="q">${esc(q)}</p><ol class="stages"><li>Understand the question</li><li>Search and read</li><li>Write the answer</li></ol>
+   <p class="state"><span id="askState" role="status"></span><span class="clock"></span></p><p class="look"></p><div class="names"></div></div>`;
+  const say=h.querySelector("#askState"),look=cycle(h.querySelector(".look")),clock=()=>h.querySelector(".clock").textContent=Math.round((Date.now()-t0)/1000)+"s",tick=setInterval(clock,1000);
+  const show=j=>{
+    const at=order.indexOf(j.stage),names=titles(j),n=names.length;
+    h.querySelectorAll(".stages li").forEach((e,i)=>e.className=i<at?"done":i===at?"now":"");
+    const text=at===2&&n?`Writing from ${n} judgment${n>1?"s":""} and sections`:n?`${n} found so far, reading them now`:STAGE[j.stage];
+    if(say.textContent!==text)say.textContent=text;
+    points(h.querySelector(".seal"),n);h.querySelector(".seal").classList.toggle("writing",at===2);h.classList.toggle("brief",!!j.early);
+    look.set(at===1?j.looking||[]:[],at===1?"Looking up: ":"");
+    const key=names.join("|");if(show.key!==key){show.key=key;h.querySelector(".names").innerHTML=names.map(x=>`<span class="${seen.has(x)?"":"new"}">${esc(x)}</span>`).join("");names.forEach(x=>seen.add(x))}
+  };
+  clock();show({stage:"search"});
+  return{show,stop(){clearInterval(tick);look.stop();h.className="hunt hidden";h.innerHTML=""}};
+}
 async function askNew(){
-  const b=$("#ask"),t0=Date.now();$("#askErr").innerHTML="";b.disabled=busy=true;closeProof();
+  const b=$("#ask"),q=$("#q").value;let desk;$("#askErr").innerHTML="";b.disabled=busy=true;closeProof();
   ["#ans","#qhead","#savedCard"].forEach(s=>$(s).classList.add("hidden"));$("#askBox").classList.remove("hidden");window.scrollTo(0,0);
   look();
   try{
-    const {id}=await post("/api/research",{question:$("#q").value});
+    const {id}=await post("/api/research",{question:q});
+    desk=hunt(q);$("#askBox").classList.add("hidden");
     for(;;){
       const j=await api("/api/research/"+id);
       if(j.status==="failed")throw new Error(j.error);
       if(j.status==="done"){showAnswer(j.result);if($("#v-ask").offsetHeight)window.scrollTo(0,0);break}
-      showEarly(j);
-      $("#askState").textContent=`${STAGE[j.stage]} ${Math.round((Date.now()-t0)/1000)}s`;
+      showEarly(j);desk.show(j);
       await new Promise(r=>setTimeout(r,1500));
     }
-  }catch(e){$("#ans").classList.add("hidden");$("#askErr").innerHTML=`<div class="err">${esc(e.message)}</div>`;await showPassages()}
-  finally{b.disabled=busy=false;$("#askState").textContent="";loadSaved()}
+  }catch(e){$("#ans").classList.add("hidden");$("#askBox").classList.remove("hidden");$("#askErr").innerHTML=`<div class="err">${esc(e.message)}</div>`;await showPassages()}
+  finally{if(desk)desk.stop();b.disabled=busy=false;loadSaved()}
 }
 function showEarly(j){  // something useful to read while the rest is written
-  if(!j.found&&!j.early)return;
-  const e=j.early||{};
+  if(!j.early)return;
+  const e=j.early;
   $("#ans").innerHTML=`<div class="doc">${e.short_answer?`<p><span class="confirm" style="margin:0">Still writing. Citations and quotes are checked at the end.</span></p><p class="lead">${esc(e.short_answer)}</p>`:""}
-   ${e.plain_summary?`<div class="lay">${plain(e.plain_summary)}</div>`:""}${j.found&&j.found.length?`<h3>Judgments and sections found (${j.found.length})</h3><ul class="found">${j.found.map(f=>`<li>${esc(f.title)}</li>`).join("")}</ul>`:""}</div>`;
+   ${e.plain_summary?`<div class="lay">${plain(e.plain_summary)}</div>`:""}</div>`;
   $("#ans").classList.remove("hidden");
 }
 
@@ -450,7 +500,7 @@ function showAnswer(a){
    ${parts.map((p,i)=>`<section id="p${i}"><h2>${p[0]}</h2>${p[2]}</section>`).join("")}</div>
    ${a.id?`<div class="ask noprint"><div id="more-err"></div><div class="composer"><textarea id="more-q" rows="1" aria-label="Follow-up question" placeholder="Ask a follow-up"></textarea>
    <button id="more-ask" aria-label="Send"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></div></div>`:""}
-   <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. <span class="source-credit">Powered by <a href="https://indiankanoon.org" target="_blank" rel="noopener">IKanoon</a>. <a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>.</span> <button class="quiet noprint" id="again">Write a new answer</button></div>`;
+   <div class="end small">${a.judgments_read} sources read. ${quotes} ${quotes===1?"quote":"quotes"} matched word for word. ${a.saved?`Written ${when(a.saved)}. `:""}${a.edited?esc(a.edited)+". ":""}An advocate must review this. <button class="quiet noprint" id="again">Write a new answer</button></div>`;
   $("#askBox").classList.add("hidden");$("#savedCard").classList.add("hidden");$("#qhead").classList.remove("hidden");$("#ans").classList.remove("hidden");look();
   const qt=$("#qtext"),more=$("#more");more.classList.toggle("hidden",qt.scrollHeight<=qt.clientHeight+2);
   more.onclick=()=>{more.textContent=qt.classList.toggle("cut")?"Show full question":"Show less"};
@@ -478,8 +528,8 @@ async function askMore(a,drawTurn){
   if(!q)return box.focus();
   const lock=on=>$$("#more-ask,.starters button").forEach(b=>b.disabled=on),size=()=>box.oninput({target:box});
   lock(true);$("#more-err").innerHTML="";box.value="";size();
-  $("#turns").insertAdjacentHTML("beforeend",`<div class="turn"><p class="asked in">${esc(q)}</p><div class="think" role="status"><i aria-hidden="true">§</i><span>${SAY.search}</span></div></div>`);
-  const now=$("#turns").lastElementChild,say=now.querySelector(".think span");
+  $("#turns").insertAdjacentHTML("beforeend",`<div class="turn"><p class="asked in">${esc(q)}</p><div class="think">${SEAL}<div><span class="say" role="status">${SAY.search}</span><p class="look"></p></div></div></div>`);
+  const now=$("#turns").lastElementChild,say=now.querySelector(".say"),seal=now.querySelector(".seal"),look=cycle(now.querySelector(".look"));
   now.scrollIntoView({block:"start",behavior:"smooth"});
   try{
     const {id}=await post(`/api/answers/${a.id}/chat`,{question:q});
@@ -494,10 +544,13 @@ async function askMore(a,drawTurn){
         return;
       }
       if(SAY[j.stage]&&say.textContent!==SAY[j.stage])say.textContent=SAY[j.stage];
+      const names=titles(j),writing=j.stage==="write";
+      points(seal,names.length);seal.classList.toggle("writing",writing);
+      look.set(writing?names:j.looking||[],writing?"Source: ":"Looking up: ");
       await new Promise(r=>setTimeout(r,1200));
     }
   }catch(e){if(here()){now.remove();if(!box.value){box.value=q;size()}$("#more-err").innerHTML=`<div class="err">${esc(e.message)}</div>`}}
-  finally{if(here())lock(false)}
+  finally{look.stop();if(here())lock(false)}
 }
 /* The whole answer as a note for a file or an email: each point followed by its authority */
 function note(a){
@@ -507,7 +560,7 @@ function note(a){
     ["Judgment (Application to Facts)",a.application.map(x=>x.text+src(x.sources))],["Risks and counter-arguments",a.risks.map(x=>x.text+src(x.sources))],
     ["Next steps",a.next_steps],["Limitations",a.gaps],
     ...(a.chat||[]).map(t=>["Follow-up: "+t.question,[t.answer,...t.points.map(x=>x.text+src(x.sources)),...[...t.warnings,...t.check].map(x=>"To check: "+x)],"p"])].filter(p=>p[1].length);
-  const end="Research note for an advocate's review. Not legal advice. Powered by IKanoon. Legal data by Vaquill AI.";
+  const end="Research note for an advocate's review. Not legal advice.";
   return [parts.map(([t,l,p])=>t+"\n"+l.map(x=>(p?"":"- ")+x).join("\n")).join("\n\n")+"\n\n"+end,
     parts.map(([t,l,p])=>`<h3>${esc(t)}</h3>`+(p?l.map(x=>`<p>${esc(x)}</p>`).join(""):plain(l))).join("")+`<p><i>${end}</i></p>`];
 }
@@ -552,7 +605,7 @@ async function showProof(k,auto=false){
      <div class="view" tabindex="0">${sheets}</div>
      <footer><button class="btn ghost" data-go="-1" ${k<1?"disabled":""}>Previous</button><button class="btn ghost" data-go="1" ${k>=CITES.length-1?"disabled":""}>Next</button>
      ${words?`<button class="btn ghost" id="copyQuote">Copy quote</button>`:""}
-     ${pg&&p.doc?`<a href="/api/proof/${esc(p.doc)}/pdf#page=${pg[0].page}" target="_blank" rel="noopener">Open PDF</a>`:src?`<a href="${esc(deepLink(p&&p.source_url||c.url,words))}" target="_blank" rel="noopener">Open website</a>`:via(c.url)?`<a href="https://www.vaquill.ai" target="_blank" rel="noopener">Legal data by Vaquill AI</a>`:""}</footer>`;
+     ${pg&&p.doc?`<a href="/api/proof/${esc(p.doc)}/pdf#page=${pg[0].page}" target="_blank" rel="noopener">Open PDF</a>`:src?`<a href="${esc(deepLink(p&&p.source_url||c.url,words))}" target="_blank" rel="noopener">Open website</a>`:""}</footer>`;
     $("#proof .x").onclick=closeProof;
     $$("#proof [data-go]").forEach(b=>b.onclick=()=>showProof(k+ +b.dataset.go));
     if(words)$("#copyQuote").onclick=e=>copy(e.target,`“${words.trim()}” (${full(c)}${pg?`, page ${pg[0].page}`:""})`);

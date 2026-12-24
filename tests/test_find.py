@@ -115,6 +115,7 @@ def test_answer_never_searches_the_web(monkeypatch):
     r = research.full_answer("Can the owner evict?", lambda stage, **info: seen.append((stage, info)))
     assert r["short_answer"] == "Yes." and r["judgments_read"] == 1
     assert r["authorities"][0]["quote"] == "eviction followed"  # an empty list is asked for again
+    assert seen[1][1]["looking"] == [*PLAN.sections, *PLAN.searches]
     assert [s for s, _ in seen] == ["search", "read", "read", "write"] and seen[2][1]["found"]  # shown while reading
     assert seen[3][1]["found"][0]["title"].startswith("Case 5")
 

@@ -109,3 +109,14 @@ def test_follow_up_over_the_api(monkeypatch):
     assert finish(job)["result"]["answer"] == "Yes."
     assert c.post(f"/api/answers/{i}/chat", json={"question": "  "}, headers=H).status_code == 400
     assert c.post("/api/answers/none/chat", json={"question": "Why?"}, headers=H).status_code == 404
+
+
+def test_the_page_is_told_what_is_being_looked_up_and_read(monkeypatch):
+    i = answers.save(RESULT)
+    fake(monkeypatch, True, lambda ps: chat.Reply(answer="A", points=[], check=[]))
+    told = []
+    chat.reply(i, "Is oral notice enough?", lambda stage, **info: told.append((stage, info)))
+    assert told[1] == ("read", {"looking": ["oral notice"]})
+    stage, info = told[-1]
+    titles = [f["title"] for f in info["found"]]
+    assert stage == "write" and any("Fresh" in t for t in titles) and len(titles) == len(set(titles))

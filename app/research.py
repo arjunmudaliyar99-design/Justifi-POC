@@ -382,7 +382,7 @@ def draft_answer(question: str, progress=lambda stage, **info: None) -> dict:
 def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
     progress("search")
     p = sources.plan(question)
-    progress("read")
+    progress("read", looking=[*p.sections, *p.searches])
     found = sources.find(p, lambda f: progress("read", found=f))
     docs, query = library.documents(), " ".join([question, p.plain, *p.searches, *p.sections])
     passages = retrieve(query, docs, must=found["urls"])

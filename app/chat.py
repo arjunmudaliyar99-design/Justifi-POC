@@ -110,12 +110,12 @@ def reply(answer_id: str, question: str, progress=lambda stage, **info: None) ->
     p = plan(a, turns, question)
     found = {"urls": [], "passages": [], "notes": []}
     if p.search:
-        progress("read")
-        found = sources.find(p)
+        progress("read", looking=[*p.sections, *p.searches])
+        found = sources.find(p, lambda f: progress("read", found=f))
     new = research.retrieve(" ".join([question, p.plain, *p.searches, *p.sections]), library.documents(), must=found["urls"])[:NEW_PASSAGES]
     unique = {(x["doc"], x["text"]): x for x in [*found["passages"], *new, *_known(a, turns)]}  # the answer's own come last and win
     passages = [x | {"id": f"P{n}"} for n, x in enumerate(unique.values(), 1)]
-    progress("write")
+    progress("write", found=[{"title": t} for t in dict.fromkeys(x["doc"] for x in passages)])
     r = write(a, turns, question, passages)
     done = research.assemble(research.Draft(short_answer=r.answer, plain_summary=[], law=r.points, authorities=[], application=[], risks=[],
                                             next_steps=[], gaps=r.check), passages)
