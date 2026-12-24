@@ -8,6 +8,9 @@ import json
 import logging
 import re
 import threading
+import uuid
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import httpx
@@ -20,7 +23,8 @@ log = logging.getLogger(__name__)
 DIR = Path(__file__).resolve().parent.parent / "data" / "proof"  # pictures already made
 YELLOW = (255, 225, 90)
 SCALE = 1.8
-_pdf = threading.Lock()  # PDFium is not thread-safe
+_pdf = ThreadPoolExecutor(1, "pdf")
+_fetching: dict[str, threading.Lock] = defaultdict(threading.Lock)  # one download per document
 
 
 def _letters(s: str) -> tuple[str, list[int]]:
@@ -36,15 +40,26 @@ def _span(text: str, words: str) -> tuple[int, int] | None:
     return (at[i], at[i + len(want) - 1] + 1) if i >= 0 else None
 
 
-def _open(raw: bytes):
-    return pdfium.PdfDocument(raw[max(0, raw.find(b"%PDF", 0, 1024)):])
+def _start(raw: bytes) -> bytes:
+    return raw[max(0, raw.find(b"%PDF", 0, 1024)):]
 
 
-def locate(raw: bytes, words: str) -> list[dict]:
-    """[{page, rects}] for the exact words, one entry per page they run over. [] if they are not there."""
-    with _pdf:
-        doc = _open(raw)
-        texts = [doc[i].get_textpage() for i in range(len(doc))]
+def _in_pdf_thread(work, raw: bytes, *args):
+    """PDFium is not thread-safe, even when its objects are freed, so everything it does happens on one thread."""
+    def run():
+        doc = pdfium.PdfDocument(_start(raw))
+        try:
+            return work(doc, *args)
+        finally:
+            doc.close()  # also closes its pages
+    return _pdf.submit(run).result()
+
+
+def _locate(doc, words: str) -> list[dict]:
+    texts = []
+    try:
+        for i in range(len(doc)):
+            texts.append(doc[i].get_textpage())
         chars = [t.get_text_range() for t in texts]
         span = _span("".join(chars), words)
         out, start = [], 0
@@ -52,29 +67,56 @@ def locate(raw: bytes, words: str) -> list[dict]:
             if span and span[0] < start + len(s) and span[1] > start:
                 a, b = max(span[0] - start, 0), min(span[1] - start, len(s))
                 n = texts[i].count_rects(a, b - a)
-                out.append({"page": i + 1, "rects": [texts[i].get_rect(k) for k in range(n)]})
+                out.append({"page": i + 1, "of": len(doc), "rects": [texts[i].get_rect(k) for k in range(n)]})
             start += len(s)
         return out
+    finally:
+        for t in texts:
+            t.close()
+
+
+def locate(raw: bytes, words: str) -> list[dict]:
+    """[{page, of, rects}] for the exact words, one entry per page they run over. [] if they are not there."""
+    return _in_pdf_thread(_locate, raw, words)
+
+
+def _render(doc, number: int):
+    page = doc[number - 1]
+    bitmap = page.render(scale=SCALE)
+    try:
+        return bitmap.to_pil().convert("RGB").copy(), page.get_height()
+    finally:
+        bitmap.close()
+        page.close()
 
 
 def _draw(raw: bytes, hit: dict) -> tuple[bytes, float]:
     """The page as PNG with the words marked, and how far down the first mark is (0 to 1)."""
-    with _pdf:
-        page = _open(raw)[hit["page"] - 1]
-        height = page.get_height()
-        img = page.render(scale=SCALE).to_pil().convert("RGB")
+    img, height = _in_pdf_thread(_render, raw, hit["page"])
     marks = Image.new("RGB", img.size, "white")
     d = ImageDraw.Draw(marks)
     for left, bottom, right, top in hit["rects"]:
         d.rectangle([left * SCALE - 2, (height - top) * SCALE - 2, right * SCALE + 2, (height - bottom) * SCALE + 2], fill=YELLOW)
     buf = io.BytesIO()
-    ImageChops.multiply(img, marks).save(buf, "PNG", optimize=True)
+    ImageChops.multiply(img, marks).save(buf, "PNG")
     top = max((r[3] for r in hit["rects"]), default=height)
     return buf.getvalue(), min(max((height - top) / height, 0), 1)
 
 
 def _download(url: str) -> bytes:
-    return scraper._polite_get(url).content
+    return scraper._polite_get(url, retry=False).content
+
+
+def _keep(f: Path, data: bytes) -> None:
+    """Write in full or not at all, so a stopped app never leaves half a file."""
+    DIR.mkdir(parents=True, exist_ok=True)
+    part = f.with_name(f"{f.name}.{uuid.uuid4().hex[:8]}.part")
+    part.write_bytes(data)
+    part.replace(f)
+
+
+def _pdf_file(url: str) -> Path:
+    return DIR / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".pdf")
 
 
 def _court_pdf(url: str) -> bytes | None:
@@ -82,15 +124,15 @@ def _court_pdf(url: str) -> bytes | None:
     ik = re.match(r"https://indiankanoon\.org/doc/(\d+)/", url)
     if not ik and not url.lower().split("?")[0].endswith(".pdf"):
         return None
-    f = DIR / (hashlib.sha256(url.encode()).hexdigest()[:32] + ".pdf")
-    if f.exists():
-        return f.read_bytes() or None  # an empty file means: there is no court copy
-    raw = kanoon.court_copy(ik.group(1)) if ik else _download(url)
-    if raw and b"%PDF" not in raw[:1024]:
-        raw = None
-    DIR.mkdir(parents=True, exist_ok=True)
-    f.write_bytes(raw or b"")
-    return raw
+    f = _pdf_file(url)
+    with _fetching[url]:
+        if f.exists():
+            return f.read_bytes() or None  # an empty file means: there is no court copy
+        raw = kanoon.court_copy(ik.group(1)) if ik else _download(url)
+        if raw and b"%PDF" not in raw[:1024]:
+            raw = None
+        _keep(f, raw or b"")
+        return raw
 
 
 def _none(url: str) -> dict:
@@ -109,7 +151,8 @@ def _parts(before: str, text: str, after: str, words: str) -> list[dict] | None:
     return [{"text": t, "mark": k == 1} for k, t in enumerate(out) if t]
 
 
-def make(url: str, quote: str = "", para: str = "", text: str = "") -> dict:
+def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool = True) -> dict:
+    """wait=False answers at once from what is saved; `pending` then says a court copy may still be fetched."""
     if url.startswith("vaquill:"):
         parts = _parts("", text, "", quote or text)
         return {"kind": "text", "label": "Text from Vaquill", "source_url": "", "parts": parts} if parts else _none("")
@@ -134,28 +177,38 @@ def make(url: str, quote: str = "", para: str = "", text: str = "") -> dict:
     saved = DIR / f"{key}.json"
     if saved.exists():
         return json.loads(saved.read_text(encoding="utf-8")) | {"source_url": url}
+    pending = not wait and not _pdf_file(base).exists()
     try:
-        raw = _court_pdf(base)
+        raw = None if pending else _court_pdf(base)
         hits = locate(raw, words) if raw else []
         if hits:
-            with _pdf:
-                of = len(_open(raw))
             pages = []
             for h in hits[:3]:
                 png, top = _draw(raw, h)
                 name = f"{key}-{h['page']}"
-                (DIR / f"{name}.png").write_bytes(png)
-                pages.append({"page": h["page"], "of": of, "image": f"/api/proof/{name}", "top": top})
+                _keep(DIR / f"{name}.png", png)
+                pages.append({"page": h["page"], "of": h["of"], "image": f"/api/proof/{name}", "top": top})
             out = {"kind": "pdf", "label": "Court copy", "pages": pages}
-            saved.write_text(json.dumps(out), encoding="utf-8")
+            _keep(saved, json.dumps(out).encode())
             return out | {"source_url": url}
     except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
         log.warning("No court copy for %s: %s", base, type(e).__name__)
     if at is None:
-        return _none(url)
+        return _none(url) | ({"pending": True} if pending else {})
     parts = _parts(ps[at - 1]["text"] if at else "", ps[at]["text"], ps[at + 1]["text"] if at + 1 < len(ps) else "", words)
     label = "Text from Indian Kanoon" if "indiankanoon.org" in base else "Text taken from the court PDF"
-    return {"kind": "text", "label": label, "source_url": url, "parts": parts}
+    return {"kind": "text", "label": label, "source_url": url, "parts": parts} | ({"pending": True} if pending else {})
+
+
+def warm(result: dict) -> None:
+    """Prepare the court pages of the main authorities, so they open at once."""
+    def one(a):
+        try:
+            make(a["url"], a.get("quote", ""), str(a.get("para") or ""), a.get("text", ""))
+        except Exception:  # only a head start: the page asks again on click
+            log.exception("Could not prepare a court page")
+    with ThreadPoolExecutor(3) as pool:
+        list(pool.map(one, result.get("authorities", [])))
 
 
 def image(key: str) -> Path | None:

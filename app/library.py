@@ -62,6 +62,19 @@ def add(title: str, court: str, year: str, citation: str, text: str, issue: int 
     return _summary(doc)
 
 
+def add_many(items: list[dict]) -> set[str]:
+    """Save several fetched documents in one write; returns the links now in the library."""
+    docs = [{"id": uuid.uuid4().hex[:8], "title": i["title"].strip(), "court": i["court"].strip(), "year": i["year"].strip(), "citation": "",
+             "issue": None, "url": i["url"], "paragraphs": split_paragraphs(i["text"], i["blocks"])} for i in items]
+    docs = [d for d in docs if d["paragraphs"]]
+    if docs:
+        with _lock:
+            old = _load()
+            have = {d.get("url") for d in old}
+            _save(old + [d for d in docs if d["url"] not in have])
+    return {d["url"] for d in docs}
+
+
 def remove(doc_id: str) -> None:
     with _lock:
         docs = _load()

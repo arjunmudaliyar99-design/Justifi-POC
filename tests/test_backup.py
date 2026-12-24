@@ -49,7 +49,7 @@ def no_credit(*a, **k):
 
 
 def test_new_question_gets_a_marked_draft_when_claude_has_no_credit(monkeypatch):
-    monkeypatch.setattr(research, "discover", no_credit)
+    monkeypatch.setattr(research.sources, "plan", no_credit)
     monkeypatch.setattr(research, "retrieve", lambda *a, **k: [PASSAGE])
     monkeypatch.setattr(httpx, "post", lambda *a, **k: reply(json.dumps(DRAFT)))
     r = research.answer("Can a landlord keep the deposit?")
@@ -58,7 +58,7 @@ def test_new_question_gets_a_marked_draft_when_claude_has_no_credit(monkeypatch)
 
 def test_without_a_key_the_claude_error_is_shown(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY")
-    monkeypatch.setattr(research, "discover", no_credit)
+    monkeypatch.setattr(research.sources, "plan", no_credit)
     with pytest.raises(anthropic.BadRequestError):
         research.answer("Can a landlord keep the deposit?")
 

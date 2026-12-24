@@ -1,4 +1,5 @@
 """Vaquill's search over Indian judgments. Needs VAQUILL_API_KEY in .env. Results are shown with a credit to Vaquill."""
+import functools
 import os
 
 import httpx
@@ -14,13 +15,13 @@ def _headers() -> dict:
     return {"Authorization": "Bearer " + os.getenv("VAQUILL_API_KEY", "").strip()}
 
 
+@functools.cache  # one shared connection: a new one for each call is slow
 def _client() -> httpx.Client:
-    return httpx.Client(base_url=BASE, headers=_headers(), timeout=20)
+    return httpx.Client(base_url=BASE, timeout=20)
 
 
 def search(query: str, limit: int = 8) -> list[dict]:
-    with _client() as c:
-        r = c.get("/api/v1/in/cases/search", params={"q": query[:500], "limit": limit})
+    r = _client().get("/api/v1/in/cases/search", params={"q": query[:500], "limit": limit}, headers=_headers())
     r.raise_for_status()
     return [{"title": d.get("title") or "", "court": (d.get("court") or {}).get("name", ""), "date": d.get("decisionDate") or "",
              "text": " ".join((d.get("snippet") or "").split()), "url": f"vaquill:{d['caseId']}"}

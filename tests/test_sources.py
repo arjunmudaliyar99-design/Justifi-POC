@@ -18,7 +18,7 @@ def reply(monkeypatch, module, body, status=200):
     def send(request):
         seen.append(request)
         return httpx.Response(status, json=body)
-    monkeypatch.setattr(module, "_client", lambda: httpx.Client(base_url=module.BASE, headers=module._headers(),
+    monkeypatch.setattr(module, "_client", lambda: httpx.Client(base_url=module.BASE,
                                                                 transport=httpx.MockTransport(send)))
     return seen
 

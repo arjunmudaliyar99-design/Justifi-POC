@@ -83,11 +83,12 @@ class ProofIn(BaseModel):
     quote: str = ""
     para: str = ""
     text: str = ""
+    wait: bool = True
 
 
 @app.post("/api/proof")
 def show_proof(body: ProofIn):
-    return proof.make(body.url, body.quote, body.para, body.text[:4000])
+    return proof.make(body.url, body.quote, body.para, body.text[:4000], body.wait)
 
 
 @app.get("/api/proof/{key}")

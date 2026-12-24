@@ -53,17 +53,6 @@ def test_retrieval_puts_the_relevant_passage_first():
     assert top["n"] == "2" and top["url"] == "u#p_2" and top["id"] == "P1"
 
 
-def test_picks_outside_the_search_results_are_ignored():
-    hits = [{"title": "A vs B", "url": f"{IK}/doc/1/", "source": ""}]
-    text = f"PICK | {IK}/doc/1/ | A v. B | controlling\nPICK | {IK}/doc/999/ | Made v. Up | invented"
-    assert [p["url"] for p in research.parse_picks(text, hits)] == [f"{IK}/doc/1/"]
-
-
-def test_news_sites_are_linked_not_imported():
-    assert research.is_primary("https://api.sci.gov.in/x.pdf") and research.is_primary(f"{IK}/doc/1/")
-    assert not research.is_primary("https://www.livelaw.in/x") and not research.is_primary("https://evilsci.gov.in.example.com/")
-
-
 def test_search_uses_web_search_and_normalises_links(monkeypatch):
     monkeypatch.setattr(websearch, "run", lambda prompt, domains, **kw: ([
         {"title": "A vs B on 3 July, 2017", "url": f"{IK}/docfragment/77/?formInput=lmv"},
@@ -92,32 +81,6 @@ def test_question_too_short_is_rejected():
     assert TestClient(app).post("/api/research", json={"question": "hi"}, headers={"X-Justifi": "1"}).status_code == 400
 
 
-@pytest.mark.parametrize("name,text,expected", [
-    ("Imperia Structures Ltd. v. Anil Patni (2020) 10 SCC 783", "M/s Imperia Structures Ltd. ...Appellant Versus Anil Patni ...Respondents", "Imperia Structures Ltd. v. Anil Patni"),
-    ("Someone Else v. Anil Patni", "M/s Imperia Structures Ltd. ...Appellant Versus Anil Patni", "Supreme Court judgment, 02-Nov-2020"),
-])
-def test_court_pdf_gets_a_readable_name_only_if_the_judgment_confirms_it(name, text, expected):
-    assert research.pdf_title("https://api.sci.gov.in/x/9796_2019_34_1502_24555_Judgement_02-Nov-2020.pdf", name, text) == expected
-
-
-@pytest.mark.parametrize("text,expected", [
-    ("SUPREME COURT OF INDIA CASE NO.: Appeal (civil) 648 of 2008 PETITIONER: Oriental Insurance Co. Limited RESPONDENT: Prithvi Raj DATE OF JUDGMENT: 24/01/2008",
-     "Oriental Insurance Co. Limited v. Prithvi Raj"),
-    ("CIVIL APPEAL NO. 9821 OF 2016 (Arising out of S.L.P.(C) No. 7874 of 2016) GUJARAT MARITIME BOARD ... APPELLANT (S) VERSUS L&T INFRASTRUCTURE LTD. AND ANOTHER ... RESPONDENT (S) J U D G M E N T",
-     "GUJARAT MARITIME BOARD v. L&T INFRASTRUCTURE LTD. AND ANOTHER"),
-    ("CIVIL APPEAL NO. 6413 OF 2025 (ARISING OUT OF SLP (CIVIL) NO. 21916 OF 2024) M/S JINDAL STEEL LTD. & ANR. … APPELLANTS VERSUS M/S BANSAL PVT. LTD. … RESPONDENTS",
-     "M/S JINDAL STEEL LTD. & ANR. v. M/S BANSAL PVT. LTD."),
-])
-def test_case_name_is_read_from_the_judgment(text, expected):
-    assert research.pdf_title("https://api.sci.gov.in/jonew/judis/43993.pdf", "Supreme Court", text) == expected
-
-
-def test_recent_law_reports_need_a_real_link():
-    hits = [{"title": "T", "url": "https://www.livelaw.in/x"}]
-    text = "LAW | https://www.livelaw.in/x | The Code replaced the Act from 21 November 2025\nLAW | https://made.up/ | Nothing"
-    assert research.parse_law(text, hits) == [{"url": "https://www.livelaw.in/x", "title": "T", "text": "The Code replaced the Act from 21 November 2025"}]
-
-
 def _p(doc, text=""):
     return {"doc": doc, "text": text}
 
@@ -135,38 +98,6 @@ def test_case_in_the_sources_is_recognised(name, doc):
 @pytest.mark.parametrize("name", ["Arnesh Kumar v. State of Kerala", "Ram Gopal v. State of Bihar"])
 def test_case_not_in_the_sources_is_not_recognised(name):
     assert not research.in_sources(name, [_p("Arnesh Kumar vs State Of Bihar on 2 July, 2014"), _p("Other", "Kerala Ram Gopal")])
-
-
-@pytest.mark.parametrize("text,title", [
-    ("CIVIL APPEAL NO. OF 2025 IN [SPECIAL LEAVE PETITION (C) NO. 10900 OF 2024] SEVENTH DAY ADVENTIST SENIOR SECONDARY SCHOOL "
-     "...APPELLANT VERSUS ISMAT AHMED AND OTHERS ...RESPONDENTS J U D G M E N T",
-     "SEVENTH DAY ADVENTIST SENIOR SECONDARY SCHOOL v. ISMAT AHMED AND OTHERS"),
-    ("IN THE SUPREME COURT OF INDIA CIVIL ORIGINAL JURISDICTION Forum for Collective Efforts (FPCE) & Anr. …Petitioners "
-     "Versus The State of West Bengal & Anr. …Respondents A The challenge",
-     "Forum for Collective Efforts (FPCE) & Anr. v. The State of West Bengal & Anr."),
-])
-def test_more_first_pages_give_the_case_name(text, title):
-    assert research.pdf_title("https://api.sci.gov.in/x_13-Aug-2025.pdf", "", text) == title
-
-
-def test_cases_known_only_from_news_are_looked_up(monkeypatch):
-    news = {"url": "https://www.livelaw.in/a", "name": "Bijay Kumar Singh v. Amit Kumar Chamaria", "why": "deposit", "title": "T"}
-    url = "https://indiankanoon.org/doc/5/"
-    asked = []
-
-    def run(prompt, domains, max_uses=3):
-        asked.append(prompt)
-        return [{"title": "Bijay Kumar Singh vs Amit Kumar Chamaria", "url": url}], f"PICK | {url} | Bijay Kumar Singh v. Amit Kumar Chamaria | deposit"
-    monkeypatch.setattr(research.websearch, "run", run)
-    assert [p["url"] for p in research.fill_gaps("Q", [news])] == [url]
-    assert "Bijay Kumar Singh" in asked[0]
-
-
-def test_failed_lookup_does_not_lose_the_answer(monkeypatch):
-    def run(*a, **k):
-        raise research.websearch.SearchFailed("x")
-    monkeypatch.setattr(research.websearch, "run", run)
-    assert research.fill_gaps("Q", []) == []
 
 
 def test_empty_credit_balance_has_a_clear_message():

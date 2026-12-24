@@ -1,6 +1,7 @@
 """Indian Kanoon's official API: search, full text, and the court's own copy. Needs INDIANKANOON_API_TOKEN in .env."""
 import base64
 import binascii
+import functools
 import os
 import re
 
@@ -19,13 +20,13 @@ def _headers() -> dict:
     return {"Authorization": "Token " + os.getenv("INDIANKANOON_API_TOKEN", "").strip(), "Accept": "application/json"}
 
 
+@functools.cache  # one shared connection: a new one for each call is slow
 def _client() -> httpx.Client:
-    return httpx.Client(base_url=BASE, headers=_headers(), timeout=20)
+    return httpx.Client(base_url=BASE, timeout=20)
 
 
 def _post(path: str, **params) -> dict:
-    with _client() as c:
-        r = c.post(path, params=params)
+    r = _client().post(path, params=params, headers=_headers())
     r.raise_for_status()
     return r.json()
 

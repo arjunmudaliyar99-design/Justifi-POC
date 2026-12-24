@@ -117,3 +117,39 @@ def test_links_outside_the_library_are_refused(monkeypatch):
 
 def test_picture_names_cannot_reach_other_files():
     assert proof.image("../../.env") is None
+
+
+def test_quick_answer_does_not_wait_for_the_court(monkeypatch):
+    ik()
+    monkeypatch.setattr(kanoon, "court_copy", lambda tid: pytest.fail("must not wait for a download"))
+    r = proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY, wait=False)
+    assert r["kind"] == "text" and r["pending"] is True
+
+
+def test_quick_answer_uses_a_page_already_made(monkeypatch):
+    ik()
+    monkeypatch.setattr(kanoon, "court_copy", lambda tid: TWO)
+    proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY)
+    assert proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY, wait=False)["kind"] == "pdf"
+
+
+def test_no_second_wait_once_we_know_there_is_no_court_copy():
+    ik()
+    proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY)
+    assert not proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY, wait=False).get("pending")
+
+
+def test_warm_prepares_the_main_authorities(monkeypatch):
+    ik()
+    monkeypatch.setattr(kanoon, "court_copy", lambda tid: TWO)
+    proof.warm({"authorities": [{"url": "https://indiankanoon.org/doc/7/#p_2", "quote": PAY, "para": "2"}]})
+    assert proof.make("https://indiankanoon.org/doc/7/#p_2", quote=PAY, wait=False)["kind"] == "pdf"
+
+
+def test_many_people_opening_citations_at_once():
+    """PDFium crashes the whole program if two threads use it, so this ends the test run if the guard is lost."""
+    from concurrent.futures import ThreadPoolExecutor
+    big = pdf(*[[f"Page {i} of the judgment", PAY if i == 7 else "Nothing here"] for i in range(12)])
+    with ThreadPoolExecutor(8) as pool:
+        got = list(pool.map(lambda _: (h := proof.locate(big, PAY)) and proof._draw(big, h[0])[0][:4], range(60)))
+    assert set(got) == {b"\x89PNG"}
