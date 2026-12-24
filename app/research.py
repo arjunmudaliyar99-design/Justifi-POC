@@ -320,7 +320,8 @@ def assemble(d: Draft, passages: list[dict]) -> dict:
     seen, warnings = set(), []
     for m in CASE.finditer(prose):
         name = " ".join(m.group(0).split()).strip(" .,;")
-        name = re.sub(r"^(?:(?:See|In|Under|Following|Per|The|And|But|While|As)\s+)+", "", name)
+        name = re.sub(r"^(?:(?:See|In|Under|Following|Per|The|And|But|While|As|On|Both|Also|Cite|Citing|Rely|Relying|Read|Apply|Applying|Use|Using|Follow|"
+                      r"Quote|Compare|Distinguish|Distinguishing|Check|Get|Obtain|Refer|to|on)\s+)+", "", name)
         words = [w for side in library.party_words(name) for w in side]
         if name in seen or not words:
             continue

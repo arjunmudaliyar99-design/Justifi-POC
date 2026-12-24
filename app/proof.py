@@ -110,7 +110,7 @@ def _download(url: str) -> bytes:
 def _keep(f: Path, data: bytes) -> None:
     """Write in full or not at all, so a stopped app never leaves half a file."""
     DIR.mkdir(parents=True, exist_ok=True)
-    part = f.with_name(f"{f.name}.{uuid.uuid4().hex[:8]}.part")
+    part = f.with_name(uuid.uuid4().hex[:8])  # shorter than the real name: Windows refuses paths over 260 characters
     part.write_bytes(data)
     part.replace(f)
 

@@ -153,3 +153,13 @@ def test_many_people_opening_citations_at_once():
     with ThreadPoolExecutor(8) as pool:
         got = list(pool.map(lambda _: (h := proof.locate(big, PAY)) and proof._draw(big, h[0])[0][:4], range(60)))
     assert set(got) == {b"\x89PNG"}
+
+
+def test_saving_works_in_a_folder_as_deep_as_windows_allows(tmp_path, monkeypatch):
+    deep = tmp_path
+    while len(str(deep)) < 200:
+        deep = deep / ("d" * min(40, 210 - len(str(deep))))
+    monkeypatch.setattr(proof, "DIR", deep)
+    f = deep / ("k" * (258 - len(str(deep)) - 1 - 4) + ".pdf")  # the longest name that still fits
+    proof._keep(f, b"x")
+    assert f.read_bytes() == b"x" and len(list(deep.iterdir())) == 1

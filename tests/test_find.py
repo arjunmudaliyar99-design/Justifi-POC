@@ -255,3 +255,11 @@ def test_library_changes_by_another_program_are_noticed():
     raw = json.loads(library.DATA.read_text(encoding="utf-8"))
     library.DATA.write_text(json.dumps(raw + [raw[0] | {"id": "zz", "url": "two"}]), encoding="utf-8")
     assert [d["url"] for d in library.documents()] == ["one", "two"]
+
+
+@pytest.mark.parametrize("lead", ["Cite", "Rely on", "Distinguish", "Apply", "Use"])
+def test_an_instruction_before_a_case_name_gives_no_false_warning(lead):
+    p = P[0] | {"id": "P1", "doc": "Rajnesh vs Neha on 4 November, 2020", "text": "Rajnesh v. Neha"}
+    draft = lambda step: research.Draft(short_answer="", plain_summary=[], law=[], authorities=[], application=[], risks=[], next_steps=[step], gaps=[])  # noqa: E731
+    assert research.assemble(draft(f"{lead} Rajnesh v Neha for the affidavit."), [p])["warnings"] == []
+    assert len(research.assemble(draft(f"{lead} Invented v Imaginary for this."), [p])["warnings"]) == 1
