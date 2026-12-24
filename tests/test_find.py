@@ -91,6 +91,8 @@ P = [{"id": "P15", "doc": "A vs B on 1 May, 2020", "court": "", "n": "", "url": 
     ("Per P15, the licensor may prove it.", "Per A vs B, the licensor may prove it."),
     ("The passages do not state a period.", "The sources do not state a period."),
     ("No passage gives a duration.", "No source gives a duration."),
+    ("On the passages, quashing is strong.", "On the sources, quashing is strong."),
+    ("None of these passages, or P3, decides it.", "None of these sources, or P3, decides it."),
     ("Safe passage through the plot is a right.", "Safe passage through the plot is a right."),
 ])
 def test_internal_wording_never_reaches_the_reader(raw, clean):
@@ -138,3 +140,17 @@ def test_slow_vaquill_does_not_hold_up_reading(monkeypatch):
     monkeypatch.setattr(kanoon, "document", lambda tid: (read.set(), doc(tid))[1])
     monkeypatch.setattr(vaquill, "search", lambda q: [] if read.wait(5) else pytest.fail("reading waited for Vaquill"))
     assert sources.find(PLAN)["urls"]
+
+
+def test_saved_answers_are_shown_without_internal_wording(tmp_path, monkeypatch):
+    from app import answers
+    monkeypatch.setattr(answers, "DATA", tmp_path / "a.json")
+    quote = "the passages of the will were read out"
+    i = answers.save({"question": "Q?", "short_answer": "On the passages, yes.", "gaps": ["The passages do not say."],
+                      "law": [{"text": "These passages agree.", "sources": []}],
+                      "authorities": [{"doc": "A", "proposition": "On the passages, x.", "quote": quote, "text": quote}]})
+    from fastapi.testclient import TestClient
+    from app.main import app
+    a = TestClient(app).get(f"/api/answers/{i}").json()
+    assert (a["short_answer"], a["gaps"], a["law"][0]["text"]) == ("On the sources, yes.", ["The sources do not say."], "These sources agree.")
+    assert a["authorities"][0] == {"doc": "A", "proposition": "On the sources, x.", "quote": quote, "text": quote}

@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 @asynccontextmanager
 async def lifespan(_app):
     autoimport.start_background()
+    threading.Thread(target=research.warm_up, daemon=True).start()
     yield
 
 
@@ -109,7 +110,7 @@ def saved_answer(answer_id: str):
     a = answers.get(answer_id)
     if not a:
         raise HTTPException(404, "That saved answer no longer exists.")
-    return a
+    return research.tidy_saved(a)
 
 
 @app.delete("/api/answers/{answer_id}")

@@ -40,21 +40,40 @@ def _terms(text: str) -> list[str]:
     return [w[:-1] if len(w) > 4 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
 
 
+_counted: dict[str, list[tuple[Counter, int]]] = {}  # library document id -> the words of each paragraph
+
+
+def _counts(d: dict) -> list[tuple[Counter, int]]:
+    """Word counts per paragraph, kept in memory because a saved document never changes."""
+    key = d.get("id")
+    got = _counted.get(key) if key else None
+    if got is None or len(got) != len(d["paragraphs"]):
+        got = [(c := Counter(_terms(p["text"])), c.total()) for p in d["paragraphs"]]
+        if key:
+            _counted[key] = got
+    return got
+
+
+def warm_up() -> None:
+    """Read the library once at start, so the first question is as quick as the rest."""
+    for d in library.documents():
+        _counts(d)
+
+
 def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
     """Best passages by BM25. Every document in `must` (just found for this question) gets at least two."""
-    rows = [(d, p, Counter(_terms(p["text"]))) for d in docs for p in d["paragraphs"]]
+    rows = [(d, p, c, n) for d in docs for p, (c, n) in zip(d["paragraphs"], _counts(d))]
     if not rows:
         return []
-    df = Counter(t for _, _, c in rows for t in c)
-    avg = sum(sum(c.values()) for _, _, c in rows) / len(rows) or 1
     q = set(_terms(query))
+    df = {t: sum(t in c for _, _, c, _ in rows) for t in q}
+    avg = sum(n for *_, n in rows) / len(rows) or 1
+    idf = {t: math.log(1 + (len(rows) - k + .5) / (k + .5)) for t, k in df.items()}
 
-    def score(c):
-        n = sum(c.values())
-        return sum(math.log(1 + (len(rows) - df[t] + .5) / (df[t] + .5)) * c[t] * 2.2 / (c[t] + 1.2 * (.25 + .75 * n / avg))
-                   for t in q if t in c)
+    def score(c, n):
+        return sum(idf[t] * c[t] * 2.2 / (c[t] + 1.2 * (.25 + .75 * n / avg)) for t in q if t in c)
 
-    ranked = sorted(((score(c), i) for i, (_, _, c) in enumerate(rows)), reverse=True)
+    ranked = sorted(((score(c, n), i) for i, (_, _, c, n) in enumerate(rows)), reverse=True)
     chosen, per_doc = [], Counter()
     for floor in (True, False):
         for s, i in ranked:
@@ -64,10 +83,11 @@ def retrieve(query: str, docs: list[dict], must: list[str] = ()) -> list[dict]:
                 continue
             chosen.append(i)
             per_doc[url] += 1
-    chosen.sort(key=lambda i: -next(s for s, j in ranked if j == i))
+    best = {i: s for s, i in ranked}
+    chosen.sort(key=lambda i: -best[i])
     out = []
     for k, i in enumerate(chosen, 1):
-        d, p, _ = rows[i]
+        d, p, *_ = rows[i]
         url = d.get("url", "")
         out.append({"id": f"P{k}", "doc": d["title"], "court": d.get("court", ""), "n": p["n"],
                     "url": f"{url}#{p['anchor']}" if url and p.get("anchor") else url, "text": p["text"][:PASSAGE_CHARS]})
@@ -190,8 +210,8 @@ def tidy(text: str, passages: list[dict]) -> str:
     names = {p["id"]: re.sub(r" on \d{1,2} \w+,? \d{4}$", "", p["doc"]) for p in passages}
     text = re.sub(r"\s*[(\[](?:P\d+(?:\s*(?:,|and|&)\s*)?)+[)\]]", "", text)
     text = re.sub(r"\bP\d+\b", lambda m: names.get(m.group(0), m.group(0)), text)
-    text = re.sub(r"\b([Tt]he|[Tt]hese|[Nn]o|[Aa]ny) (?:numbered |supplied |provided )?passage(s?)\b(?= (?:do|does|did|show|state|give|say|set|report|record|on|cite|settle|confirm|mention|contain|suggest|support|above|here|supplied)\w*)",
-                  r"\1 source\2", text)
+    text = re.sub(r"\b([Tt]he|[Tt]hese|[Tt]hose|[Nn]o|[Aa]ny) (?:numbered |supplied |provided )?passages\b", r"\1 sources", text)
+    text = re.sub(r"\b([Tt]he|[Nn]o|[Aa]ny) passage\b(?= (?:do|give|say|state|show|set|record|report|settle|mention)\w*)", r"\1 source", text)
     return text
 
 
@@ -206,6 +226,16 @@ def missing_authorities(question: str, passages: list[dict], d: Draft) -> list[A
     r = client.messages.parse(model=MODEL, max_tokens=12000, output_config={"effort": "low"}, output_format=Authorities, messages=[{
         "role": "user", "content": write_prompt(question, shown) + "\n\nThe rest of the answer is written. Give only `authorities`."}])
     return r.parsed_output.authorities if r.parsed_output else []
+
+
+def tidy_saved(a: dict) -> dict:
+    """The same clean-up for answers saved earlier. Quotes and source texts are never touched."""
+    def go(x):
+        return tidy(x, []) if isinstance(x, str) else [go(y) for y in x] if isinstance(x, list) else x
+    out = a | {k: go(a[k]) for k in ("short_answer", "plain_summary", "next_steps", "gaps") if k in a}
+    for k, field in (("law", "text"), ("application", "text"), ("risks", "text"), ("authorities", "proposition")):
+        out[k] = [x | {field: go(x[field])} for x in a.get(k, [])]
+    return out
 
 
 # ---------- 5. Check ----------
