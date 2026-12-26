@@ -19,24 +19,39 @@ body{margin:0}
 .foot{margin-top:auto;font-size:11px;color:#8a93a8;padding:10px;line-height:1.5}
 .side{position:sticky;top:0;height:100vh;align-self:start;overflow-y:auto}
 .nav:focus-visible,.side a:focus-visible{outline:2px solid #b8893b;outline-offset:2px}.side{font:14px/1.2 Inter,system-ui,sans-serif}.credits{display:none}
-.hunt{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:center;background:#14213d;color:#fff;border-radius:14px;padding:28px 32px;font:15px/1.5 Inter,system-ui,sans-serif}.hunt.hidden{display:none}
+.hunt{display:grid;grid-template-columns:320px minmax(0,1fr);gap:32px;align-items:center;background:#14213d;color:#fff;border-radius:14px;padding:28px 32px;font:15px/1.5 Inter,system-ui,sans-serif}.hunt.hidden{display:none}
 .hunt .q{margin:0 0 16px;font:600 19px/1.4 "Source Serif 4",Georgia,serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .stages{list-style:none;margin:0 0 14px;padding:0;display:flex;gap:10px}.stages li{flex:1;color:#8f9bb8;font-size:13px}.stages li::before{content:"";display:block;height:3px;border-radius:3px;background:#2c3b60;margin-bottom:8px}
 .stages .done{color:#c9d1e4}.stages .done::before{background:#b8893b}.stages .now{color:#fff;font-weight:600}.stages .now::before{background:linear-gradient(90deg,#2c3b60 30%,#e3b765 50%,#2c3b60 70%) 0 0/300% 100%;animation:run 1.8s linear infinite}
 .hunt .state{margin:0;display:flex;justify-content:space-between;gap:12px;color:#c9d1e4}.hunt .clock{font-variant-numeric:tabular-nums}
 .look{margin:6px 0 0;min-height:1.5em;overflow-wrap:anywhere}.look span{display:inline-block;animation:arrive .45s ease-out}.hunt .look{color:#e3b765}
 .names{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.names span{background:#22315a;border-radius:6px;padding:4px 10px;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.names .new{animation:arrive .5s ease-out both}
-.seal{display:block;width:100%;overflow:visible}.seal .ring{fill:none;stroke:currentColor;opacity:.18}.seal .turn-a{animation:turn 26s linear infinite}.seal .turn-b{animation:turn 40s linear infinite reverse}
-.seal .core{fill:#b8893b;animation:beat 2.2s ease-in-out infinite}.seal text{fill:#fff;font:600 30px "Source Serif 4",Georgia,serif;text-anchor:middle}
-.seal .scan{fill:none;stroke:#e3b765;stroke-width:2;stroke-linecap:round;stroke-dasharray:70 446;animation:turn 2.6s linear infinite}
-.seal .pt{animation:join .7s ease-out both}.seal .pt line{stroke:#e3b765;stroke-width:1.2;opacity:.55}.seal .pt circle{fill:#e3b765}
-.seal.writing .scan{display:none}.seal.writing .pt line{stroke-dasharray:5 6;opacity:.95;animation:inward .7s linear infinite}
-.hunt.brief{grid-template-columns:110px minmax(0,1fr);padding:18px 24px;margin-bottom:18px}.hunt.brief .names,.hunt.brief .q{display:none}
-@keyframes turn{to{transform:rotate(360deg)}}@keyframes beat{50%{transform:scale(1.09)}}@keyframes join{from{opacity:0}}@keyframes inward{to{stroke-dashoffset:11}}@keyframes run{from{background-position:100% 0}to{background-position:0 0}}@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
-@media(max-width:760px){.hunt,.hunt.brief{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}.hunt .seal{width:170px;margin:auto}.hunt.brief .seal{width:90px}}
-@media(prefers-reduced-motion:reduce){.seal *,.stages .now::before,.look span,.names .new{animation:none!important}.stages .now::before{background:#e3b765}}
+.scene{display:block;width:100%;height:auto}.scene .s{opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}.scene.at1 .s1,.scene.at2 .s2,.scene.at3 .s3{opacity:1;visibility:visible}
+.scene .key{animation:key 3s ease-in-out infinite both}.scene .sway{transform-origin:160px 118px;animation:sway 5s ease-in-out infinite}
+.scene .g1{transform:translate(190px,150px);animation:look1 5s ease-in-out infinite}.scene .g2{transform:translate(230px,150px);animation:look2 7s ease-in-out infinite}
+.scene .bk{animation:pull 6s ease-in-out infinite}.scene .bk .cover{transition:fill .6s}.scene .bk.got .cover{fill:#e3b765}
+.scene .fly{opacity:0;animation:fly 2.7s ease-in infinite}
+.scene .ink{stroke-dasharray:101;animation:6.6s linear infinite}.scene .pen{transform:translate(117px,184px);animation:pen 6.6s linear infinite}
+.scene .beam{transform:translate(247px,66px);animation:tip 3.4s ease-in-out infinite}.scene .pan{animation:level 3.4s ease-in-out infinite}
+@keyframes key{0%,20%{opacity:.15}45%,75%{opacity:.9}100%{opacity:.15}}@keyframes sway{50%{transform:rotate(-1.4deg)}}
+@keyframes look1{0%,100%{transform:translate(122px,72px)}22%{transform:translate(204px,84px)}45%{transform:translate(186px,126px)}65%{transform:translate(118px,134px)}82%{transform:translate(176px,168px)}}
+@keyframes look2{0%,100%{transform:translate(62px,60px)}25%{transform:translate(240px,64px)}50%{transform:translate(236px,162px)}75%{transform:translate(74px,166px)}}
+@keyframes pull{0%,16%,100%{transform:none}5%,11%{transform:translateY(-13px)}}
+@keyframes fly{0%{opacity:0;transform:translate(120px,150px) scale(.3)}18%{opacity:1}70%{opacity:1}100%{opacity:0;transform:translate(282px,20px) rotate(28deg) scale(1.15)}}
+@keyframes tip{0%,100%{transform:translate(247px,66px) rotate(-8deg)}50%{transform:translate(247px,66px) rotate(8deg)}}@keyframes level{0%,100%{transform:rotate(8deg)}50%{transform:rotate(-8deg)}}
+@keyframes ink0{0%,0.1%{stroke-dashoffset:101}12%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes ink1{0%,15.1%{stroke-dashoffset:101}27%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes ink2{0%,30.1%{stroke-dashoffset:101}42%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes ink3{0%,45.1%{stroke-dashoffset:101}57%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes ink4{0%,60.1%{stroke-dashoffset:101}72%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes ink5{0%,75.1%{stroke-dashoffset:101}87%,97%{stroke-dashoffset:0}97.1%,100%{stroke-dashoffset:101}}
+@keyframes pen{0%{transform:translate(33px,74px)}12%{transform:translate(151px,74px)}15%{transform:translate(33px,96px)}27%{transform:translate(159px,96px)}30%{transform:translate(33px,118px)}42%{transform:translate(143px,118px)}45%{transform:translate(33px,140px)}57%{transform:translate(159px,140px)}60%{transform:translate(33px,162px)}72%{transform:translate(153px,162px)}75%{transform:translate(33px,184px)}87%{transform:translate(117px,184px)}97%,100%{transform:translate(33px,74px)}}
+.hunt.brief{grid-template-columns:150px minmax(0,1fr);padding:18px 24px;margin-bottom:18px}.hunt.brief .names,.hunt.brief .q{display:none}
+@keyframes run{from{background-position:100% 0}to{background-position:0 0}}@keyframes arrive{from{opacity:0;transform:translateY(8px)}}
+@media(max-width:760px){.hunt,.hunt.brief{grid-template-columns:minmax(0,1fr);gap:16px;padding:20px}.hunt .scene{max-width:280px;margin:auto}.hunt.brief .scene{max-width:150px}}
+@media(prefers-reduced-motion:reduce){.scene *,.stages .now::before,.look span,.names .new{animation:none!important}.stages .now::before{background:#e3b765}}
 @media print{.hunt{display:none!important}}
-@media(max-width:760px){.app{grid-template-columns:minmax(0,1fr)!important}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
+@media(max-width:760px){.app{align-content:start;grid-template-columns:minmax(0,1fr)!important}.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;padding:12px}
  .brand{width:100%}.tag,.foot{display:none}.nav{padding:8px 10px}.credits{display:block;padding:0 14px 20px;font:12px/1.5 Inter,sans-serif;color:#5f6473}}
 @media print{.side{display:none!important}.app{display:block}}
 </style>
@@ -176,7 +191,7 @@ textarea{resize:vertical;line-height:1.5}
 .doc .asked{width:fit-content;max-width:85%;margin:0 0 18px auto;background:#efeee8;border-radius:18px;padding:10px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .reply{font-family:var(--serif);font-size:16.5px}.reply .said{white-space:pre-wrap}.reply h3,.reply .name,.reply .confirm{font-family:var(--sans)}.reply .name{font-size:15px;margin-right:14px}
 .think{display:flex;align-items:center;gap:18px;min-height:96px;font-family:var(--sans);color:var(--soft)}
-.think .seal{width:88px;flex:none;color:var(--navy)}.think .core{fill:var(--navy)}.think .pt line,.think .scan{stroke:var(--gold)}.think .pt circle{fill:var(--gold)}.think>div{min-width:0}.think .look{margin:2px 0 0;font-size:14px}
+.think .scene{width:150px;flex:none;background:#14213d;border-radius:12px;padding:10px}.think>div{min-width:0}.think .look{margin:2px 0 0;font-size:14px}
 .think .say{background:linear-gradient(90deg,var(--soft) 35%,#c3ccd1 50%,var(--soft) 65%) 0 0/250% 100%;background-clip:text;-webkit-background-clip:text;color:transparent;animation:sweep 2s linear infinite}
 @keyframes sweep{from{background-position:100% 0}to{background-position:-25% 0}}
 .asked.in{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -372,7 +387,7 @@ let SAVED=[],busy=false;
 const sameQ=q=>q.toLowerCase().split(/\s+/).filter(Boolean).join(" ");
 async function loadSaved(){
   SAVED=await api("/api/answers");
-  $("#savedCard").classList.toggle("hidden",!SAVED.length||!$("#qhead").classList.contains("hidden"));
+  $("#savedCard").classList.toggle("hidden",busy||!SAVED.length||!$("#qhead").classList.contains("hidden"));
   $("#savedList").innerHTML=`<table><tbody>${SAVED.map(r=>`<tr><td>${esc(r.question)}<div class="small">Saved ${new Date(r.saved).toLocaleString("en-IN")}${r.draft?` <span class="confirm">Draft, ask again for a full answer</span>`:""}${r.followups?`, ${r.followups} follow-up${r.followups>1?"s":""}`:""}</div></td><td><button class="btn ghost" data-open="${r.id}">Open</button> <button class="btn ghost" data-drop="${r.id}">Remove</button></td></tr>`).join("")}</tbody></table>`;
   $$("[data-open]").forEach(b=>b.onclick=()=>openSaved(b.dataset.open));
   $$("[data-drop]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this saved answer and its follow-ups?")){await api("/api/answers/"+b.dataset.drop,{method:"DELETE"});loadSaved()}});
@@ -396,33 +411,31 @@ async function openSaved(id){
 }
 $("#ask").onclick=()=>{const hit=SAVED.find(r=>sameQ(r.question)===sameQ($("#q").value));hit?openSaved(hit.id):askNew()};
 $("#q").onkeydown=e=>{if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)&&!busy)$("#ask").click()};
-/* The seal: one gold point for each judgment or section really found. */
-const SEAL=`<svg class="seal" viewBox="-100 -100 200 200" aria-hidden="true"><circle class="ring" r="54"/><circle class="ring" r="82"/><circle class="scan" r="82"/><g class="turn-a"></g><g class="turn-b"></g><circle class="core" r="25"/><text y="10">§</text></svg>`;
-function points(seal,n){
-  n=Math.min(n,24);const have=seal.querySelectorAll(".pt");
-  for(let i=have.length;i<n;i++){
-    const r=i%2?82:54,t=i*2.4,x=Math.cos(t),y=Math.sin(t),f=v=>v.toFixed(1);
-    seal.querySelector(i%2?".turn-b":".turn-a").insertAdjacentHTML("beforeend",`<g class="pt" data-i="${i}"><line x1="${f(x*r)}" y1="${f(y*r)}" x2="${f(x*27)}" y2="${f(y*27)}"/><circle cx="${f(x*r)}" cy="${f(y*r)}" r="4.5"/></g>`)}
-  have.forEach(p=>{if(+p.dataset.i>=n)p.remove()});
+/* A drawn scene for each step: the question under a glass, the shelf of law books, the pen and scales.
+   On the shelf, one book turns gold for each judgment or section really found. */
+const SCENE=`<svg class="scene at1" viewBox="0 0 320 236" aria-hidden="true"><g class="s s1"><ellipse cx="160" cy="222" rx="140" ry="9" fill="#0c152b"/><g class="sway"><rect x="88" y="26" width="152" height="196" rx="7" fill="#0c152b" opacity=".5"/><rect x="82" y="20" width="156" height="196" rx="7" fill="#fbfaf6"/><rect x="97" y="38" width="62" height="10" rx="4" fill="#14213d"/><rect x="97" y="66" width="118" height="6" rx="3" fill="#c9cedb"/><rect x="97" y="85" width="126" height="6" rx="3" fill="#c9cedb"/><rect class="key" style="animation-delay:0.5s" x="127" y="82" width="46" height="12" rx="4" fill="#e3b765"/><rect x="97" y="104" width="104" height="6" rx="3" fill="#c9cedb"/><rect x="97" y="123" width="126" height="6" rx="3" fill="#c9cedb"/><rect class="key" style="animation-delay:1.5s" x="159" y="120" width="52" height="12" rx="4" fill="#e3b765"/><rect x="97" y="142" width="112" height="6" rx="3" fill="#c9cedb"/><rect x="97" y="161" width="126" height="6" rx="3" fill="#c9cedb"/><rect class="key" style="animation-delay:2.5s" x="109" y="158" width="58" height="12" rx="4" fill="#e3b765"/><rect x="97" y="180" width="74" height="6" rx="3" fill="#c9cedb"/></g><g class="glass g1"><circle r="25" fill="#cfe0ff" fill-opacity=".22" stroke="#e3b765" stroke-width="6"/><path d="M-13-9a16 16 0 0 1 10-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M18 18 40 40" stroke="#b8893b" stroke-width="10" stroke-linecap="round"/></g></g><g class="s s2"><rect x="14" y="8" width="292" height="214" rx="6" fill="#0c152b"/><rect x="14" y="8" width="292" height="214" rx="6" fill="none" stroke="#6b4a26" stroke-width="8"/><g class="bk" data-i="0" style="animation-delay:0s"><rect class="cover" x="28" y="30" width="24" height="74" rx="2" fill="#8e3b36"/><path d="M32 41h16M32 46h16M32 93h16" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="1" style="animation-delay:2.1s"><rect class="cover" x="55" y="34" width="19" height="70" rx="2" fill="#a8693a"/><path d="M59 45h11M59 50h11M59 93h11" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="2" style="animation-delay:4.2s"><rect class="cover" x="77" y="36" width="28" height="68" rx="2" fill="#d9d2bf"/><path d="M81 47h20M81 52h20M81 93h20" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="3" style="animation-delay:0.3s"><rect class="cover" x="108" y="32" width="22" height="72" rx="2" fill="#e8e2d2"/><path d="M112 43h14M112 48h14M112 93h14" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="4" style="animation-delay:2.4s"><rect class="cover" x="133" y="24" width="26" height="80" rx="2" fill="#5a4a78"/><path d="M137 35h18M137 40h18M137 93h18" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="5" style="animation-delay:4.5s"><rect class="cover" x="162" y="26" width="20" height="78" rx="2" fill="#44608f"/><path d="M166 37h12M166 42h12M166 93h12" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="6" style="animation-delay:0.6s"><rect class="cover" x="185" y="38" width="25" height="66" rx="2" fill="#6f86b5"/><path d="M189 49h17M189 54h17M189 93h17" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="7" style="animation-delay:2.7s"><rect class="cover" x="213" y="40" width="23" height="64" rx="2" fill="#2f6f5e"/><path d="M217 51h15M217 56h15M217 93h15" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="8" style="animation-delay:4.8s"><rect class="cover" x="239" y="44" width="27" height="60" rx="2" fill="#8e3b36"/><path d="M243 55h19M243 60h19M243 93h19" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="9" style="animation-delay:0.9s"><rect class="cover" x="269" y="22" width="21" height="82" rx="2" fill="#a8693a"/><path d="M273 33h13M273 38h13M273 93h13" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="10" style="animation-delay:3s"><rect class="cover" x="28" y="148" width="22" height="64" rx="2" fill="#2f6f5e"/><path d="M32 159h14M32 164h14M32 201h14" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="11" style="animation-delay:5.1s"><rect class="cover" x="53" y="152" width="26" height="60" rx="2" fill="#8e3b36"/><path d="M57 163h18M57 168h18M57 201h18" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="12" style="animation-delay:1.2s"><rect class="cover" x="82" y="130" width="20" height="82" rx="2" fill="#a8693a"/><path d="M86 141h12M86 146h12M86 201h12" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="13" style="animation-delay:3.3s"><rect class="cover" x="105" y="138" width="25" height="74" rx="2" fill="#d9d2bf"/><path d="M109 149h17M109 154h17M109 201h17" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="14" style="animation-delay:5.4s"><rect class="cover" x="133" y="142" width="23" height="70" rx="2" fill="#e8e2d2"/><path d="M137 153h15M137 158h15M137 201h15" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="15" style="animation-delay:1.5s"><rect class="cover" x="159" y="144" width="27" height="68" rx="2" fill="#5a4a78"/><path d="M163 155h19M163 160h19M163 201h19" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="16" style="animation-delay:3.6s"><rect class="cover" x="189" y="140" width="21" height="72" rx="2" fill="#44608f"/><path d="M193 151h13M193 156h13M193 201h13" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="17" style="animation-delay:5.7s"><rect class="cover" x="213" y="132" width="24" height="80" rx="2" fill="#6f86b5"/><path d="M217 143h16M217 148h16M217 201h16" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="18" style="animation-delay:1.8s"><rect class="cover" x="240" y="134" width="19" height="78" rx="2" fill="#2f6f5e"/><path d="M244 145h11M244 150h11M244 201h11" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><g class="bk" data-i="19" style="animation-delay:3.9s"><rect class="cover" x="262" y="146" width="28" height="66" rx="2" fill="#8e3b36"/><path d="M266 157h20M266 162h20M266 201h20" stroke="#14213d" stroke-opacity=".45" stroke-width="2"/></g><rect x="18" y="104" width="284" height="8" fill="#6b4a26"/><rect x="18" y="212" width="284" height="8" fill="#6b4a26"/><g class="fly" style="animation-delay:0s"><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#fbfaf6"/><path d="M-10-12h20M-10-4h20M-10 4h20M-10 12h12" stroke="#b9bfce" stroke-width="3" stroke-linecap="round"/></g><g class="fly" style="animation-delay:0.9s"><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#fbfaf6"/><path d="M-10-12h20M-10-4h20M-10 4h20M-10 12h12" stroke="#b9bfce" stroke-width="3" stroke-linecap="round"/></g><g class="fly" style="animation-delay:1.8s"><rect x="-17" y="-22" width="34" height="44" rx="3" fill="#fbfaf6"/><path d="M-10-12h20M-10-4h20M-10 4h20M-10 12h12" stroke="#b9bfce" stroke-width="3" stroke-linecap="round"/></g><g class="glass g2"><circle r="25" fill="#cfe0ff" fill-opacity=".22" stroke="#e3b765" stroke-width="6"/><path d="M-13-9a16 16 0 0 1 10-8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M18 18 40 40" stroke="#b8893b" stroke-width="10" stroke-linecap="round"/></g></g><g class="s s3"><ellipse cx="160" cy="222" rx="140" ry="9" fill="#0c152b"/><rect x="22" y="26" width="152" height="194" rx="7" fill="#0c152b" opacity=".5"/><rect x="16" y="20" width="156" height="196" rx="7" fill="#fbfaf6"/><rect x="33" y="40" width="78" height="11" rx="4" fill="#14213d"/><g fill="none"><path class="ink" style="animation-name:ink0" pathLength="100" d="M33 74h118" stroke="#44506b" stroke-width="5" stroke-linecap="round"/><path class="ink" style="animation-name:ink1" pathLength="100" d="M33 96h126" stroke="#44506b" stroke-width="5" stroke-linecap="round"/><path class="ink" style="animation-name:ink2" pathLength="100" d="M33 118h110" stroke="#b8893b" stroke-width="5" stroke-linecap="round"/><path class="ink" style="animation-name:ink3" pathLength="100" d="M33 140h126" stroke="#44506b" stroke-width="5" stroke-linecap="round"/><path class="ink" style="animation-name:ink4" pathLength="100" d="M33 162h120" stroke="#44506b" stroke-width="5" stroke-linecap="round"/><path class="ink" style="animation-name:ink5" pathLength="100" d="M33 184h84" stroke="#44506b" stroke-width="5" stroke-linecap="round"/></g><g class="pen"><path d="M0 0 7-19 17-13z" fill="#e3b765"/><path d="M7-19 42-80 52-74 17-13z" fill="#8e3b36"/><path d="M42-80 46-87 56-81 52-74z" fill="#e3b765"/></g><path d="M247 66V206" stroke="#e3b765" stroke-width="7" stroke-linecap="round"/><path d="M216 216h62l-9-13h-44z" fill="#b8893b"/><g class="beam"><path d="M-46 0H46" stroke="#e3b765" stroke-width="6" stroke-linecap="round"/><g transform="translate(-44 0)"><g class="pan"><path d="M0 0-20 44M0 0 20 44" stroke="#e3b765" stroke-width="2"/><path d="M-25 44h50a25 17 0 0 1-50 0z" fill="#b8893b"/></g></g><g transform="translate(44 0)"><g class="pan"><path d="M0 0-20 44M0 0 20 44" stroke="#e3b765" stroke-width="2"/><path d="M-25 44h50a25 17 0 0 1-50 0z" fill="#b8893b"/></g></g></g><circle cx="247" cy="66" r="8" fill="#fbfaf6"/></g></svg>`;
+function scene(el,at,n){
+  el.setAttribute("class","scene at"+at);
+  el.querySelectorAll(".bk").forEach(b=>b.classList.toggle("got",+b.dataset.i*7%20<n));
 }
 function cycle(el){  // shows one line after another; set(list, label) changes what it shows
   let l=[],k=0,label="";
-  const next=()=>{if(l.length)el.innerHTML=`<span>${esc(label+l[k++%l.length])}</span>`},t=setInterval(next,2200);
+  const next=()=>{const x=label+l[k%l.length];if(l.length&&el.textContent!==x)el.innerHTML=`<span>${esc(label+l[k++%l.length])}</span>`},t=setInterval(next,2200);
   return{set(list,lab){if(lab===label&&list.join()===l.join())return;const fresh=lab!==label;l=list;label=lab;if(!l.length)el.innerHTML="";else if(fresh||!el.textContent){k=0;next()}},stop(){clearInterval(t)}};
 }
 const titles=j=>(j.found||[]).map(f=>named(f.title).name);
 function hunt(q){  // the live panel for a new question
   const h=$("#hunt"),t0=Date.now(),order=["search","read","write"],seen=new Set();
   h.className="hunt";
-  h.innerHTML=`${SEAL}<div><p class="q">${esc(q)}</p><ol class="stages"><li>Understand the question</li><li>Search and read</li><li>Write the answer</li></ol>
+  h.innerHTML=`${SCENE}<div><p class="q">${esc(q)}</p><ol class="stages"><li>Understand the question</li><li>Search and read</li><li>Write the answer</li></ol>
    <p class="state"><span id="askState" role="status"></span><span class="clock"></span></p><p class="look"></p><div class="names"></div></div>`;
   const say=h.querySelector("#askState"),look=cycle(h.querySelector(".look")),clock=()=>h.querySelector(".clock").textContent=Math.round((Date.now()-t0)/1000)+"s",tick=setInterval(clock,1000);
   const show=j=>{
     const at=order.indexOf(j.stage),names=titles(j),n=names.length;
     h.querySelectorAll(".stages li").forEach((e,i)=>e.className=i<at?"done":i===at?"now":"");
-    const text=at===2&&n?`Writing from ${n} judgment${n>1?"s":""} and sections`:n?`${n} found so far, reading them now`:STAGE[j.stage];
+    const text=at===2&&n?`Writing from ${n} source${n>1?"s":""}`:n?`${n} found so far, reading them now`:STAGE[j.stage];
     if(say.textContent!==text)say.textContent=text;
-    points(h.querySelector(".seal"),n);h.querySelector(".seal").classList.toggle("writing",at===2);h.classList.toggle("brief",!!j.early);
+    scene(h.querySelector(".scene"),at+1,n);h.classList.toggle("brief",!!j.early);
     look.set(at===1?j.looking||[]:[],at===1?"Looking up: ":"");
     const key=names.join("|");if(show.key!==key){show.key=key;h.querySelector(".names").innerHTML=names.map(x=>`<span class="${seen.has(x)?"":"new"}">${esc(x)}</span>`).join("");names.forEach(x=>seen.add(x))}
   };
@@ -528,8 +541,8 @@ async function askMore(a,drawTurn){
   if(!q)return box.focus();
   const lock=on=>$$("#more-ask,.starters button").forEach(b=>b.disabled=on),size=()=>box.oninput({target:box});
   lock(true);$("#more-err").innerHTML="";box.value="";size();
-  $("#turns").insertAdjacentHTML("beforeend",`<div class="turn"><p class="asked in">${esc(q)}</p><div class="think">${SEAL}<div><span class="say" role="status">${SAY.search}</span><p class="look"></p></div></div></div>`);
-  const now=$("#turns").lastElementChild,say=now.querySelector(".say"),seal=now.querySelector(".seal"),look=cycle(now.querySelector(".look"));
+  $("#turns").insertAdjacentHTML("beforeend",`<div class="turn"><p class="asked in">${esc(q)}</p><div class="think">${SCENE}<div><span class="say" role="status">${SAY.search}</span><p class="look"></p></div></div></div>`);
+  const now=$("#turns").lastElementChild,say=now.querySelector(".say"),art=now.querySelector(".scene"),look=cycle(now.querySelector(".look"));
   now.scrollIntoView({block:"start",behavior:"smooth"});
   try{
     const {id}=await post(`/api/answers/${a.id}/chat`,{question:q});
@@ -545,7 +558,7 @@ async function askMore(a,drawTurn){
       }
       if(SAY[j.stage]&&say.textContent!==SAY[j.stage])say.textContent=SAY[j.stage];
       const names=titles(j),writing=j.stage==="write";
-      points(seal,names.length);seal.classList.toggle("writing",writing);
+      scene(art,writing?3:j.stage==="read"?2:1,names.length);
       look.set(writing?names:j.looking||[],writing?"Source: ":"Looking up: ");
       await new Promise(r=>setTimeout(r,1200));
     }
