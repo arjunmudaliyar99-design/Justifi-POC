@@ -18,7 +18,7 @@ import httpx
 import pypdfium2 as pdfium
 from PIL import Image, ImageChops, ImageDraw
 
-from . import kanoon, library, scraper
+from . import kanoon, library, own_cases, scraper
 
 log = logging.getLogger(__name__)
 DIR = Path(__file__).resolve().parent.parent / "data" / "proof"  # pictures already made
@@ -123,6 +123,9 @@ def _pdf_file(url: str) -> Path:
 
 def _court_pdf(url: str) -> bytes | None:
     """The court's PDF for a library document, kept on disk after the first time."""
+    if own_cases.is_own(url):  # saved when it was added; there is nowhere to fetch it from
+        f = _pdf_file(url)
+        return f.read_bytes() or None if f.exists() else None
     ik = re.match(r"https://indiankanoon\.org/doc/(\d+)/", url)
     if not ik and not url.lower().split("?")[0].endswith(".pdf"):
         return None
@@ -200,9 +203,12 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
         parts = _parts("", text, "", quote or text)
         return {"kind": "text", "label": "Text from Vaquill", "source_url": "", "parts": parts} if parts else _none("")
     base, _, anchor = url.partition("#")
-    doc = next((d for d in library.documents() if d.get("url") == base), None)
+    own = own_cases.is_own(base)
+    doc = next((d for d in (own_cases if own else library).documents() if d.get("url") == base), None)
     if not base or not doc:  # only sources we already hold: this must not fetch arbitrary links
-        return _none(url)
+        return _none("" if own else url)
+    if own:
+        url = ""
     ps = doc["paragraphs"]
     near = [i for i, p in enumerate(ps) if (anchor and p.get("anchor") == anchor) or (not anchor and para and p["n"] == str(para))]
     if quote:
@@ -222,7 +228,7 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
         out = json.loads(saved.read_text(encoding="utf-8")) | {"source_url": url}
         f = pdf_file(_pdf_file(base).stem)
         return out | (_book(f) if f else {})
-    pending = not wait and not _pdf_file(base).exists()
+    pending = not wait and not own and not _pdf_file(base).exists()
     try:
         raw = None if pending else _court_pdf(base)
         hits = locate(raw, words) if raw else []
@@ -233,7 +239,7 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
                 name = f"{key}-{h['page']}"
                 _keep(DIR / f"{name}.png", png)
                 pages.append({"page": h["page"], "of": h["of"], "image": f"/api/proof/{name}", "top": top})
-            out = {"kind": "pdf", "label": "Court copy", "pages": pages}
+            out = {"kind": "pdf", "label": own_cases.LABEL if own else "Court copy", "pages": pages} | ({"own": doc["id"]} if own else {})
             _keep(saved, json.dumps(out).encode())
             return out | {"source_url": url} | _book(_pdf_file(base))
     except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
@@ -241,7 +247,7 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
     if at is None:
         return _none(url) | ({"pending": True} if pending else {})
     parts = _parts(ps[at - 1]["text"] if at else "", ps[at]["text"], ps[at + 1]["text"] if at + 1 < len(ps) else "", words)
-    label = "Text from Indian Kanoon" if "indiankanoon.org" in base else "Text taken from the court PDF"
+    label = own_cases.LABEL if own else "Text from Indian Kanoon" if "indiankanoon.org" in base else "Text taken from the court PDF"
     return {"kind": "text", "label": label, "source_url": url, "parts": parts} | _around(ps, at, words) | ({"pending": True} if pending else {})
 
 

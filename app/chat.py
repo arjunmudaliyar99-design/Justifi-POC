@@ -4,7 +4,7 @@ plan (AI: is a new search needed?) -> the answer's own sources + new ones -> rep
 """
 from pydantic import BaseModel, ValidationError
 
-from . import answers, library, research, sources
+from . import answers, library, own_cases, research, sources
 from .research import Point, WriteFailed
 
 NEW_PASSAGES = 20
@@ -71,8 +71,15 @@ def earlier(a: dict, turns: list[dict]) -> str:
     return "\n".join(out)
 
 
+def context_for_search(a: dict, turns: list[dict]) -> str:
+    """What the search planner may see. Its searches go to outside services, so nothing written from the firm's own files is included."""
+    if any(own_cases.is_own(p["url"]) for p in _known(a, turns)):
+        return "\n".join(["Question: " + a["question"], *("Follow-up: " + t["question"] for t in turns[-LAST_TURNS:])])
+    return earlier(a, turns)
+
+
 def plan(a: dict, turns: list[dict], question: str) -> FollowPlan:
-    asked = f"{question}\n\nEarlier answer, for context:\n{earlier(a, turns)}"
+    asked = f"{question}\n\nEarlier answer, for context:\n{context_for_search(a, turns)}"
     r = research.client.messages.parse(model=research.MODEL, max_tokens=8000, output_config={"effort": "low"}, output_format=FollowPlan,
                                        messages=[{"role": "user", "content": sources.PROMPT.format(question=asked) + PLAN_NOTE}])
     if r.parsed_output is None:
@@ -113,7 +120,8 @@ def reply(answer_id: str, question: str, progress=lambda stage, **info: None) ->
         progress("read", looking=[*p.sections, *p.searches])
         found = sources.find(p, lambda f: progress("read", found=f))
     new = research.retrieve(" ".join([question, p.plain, *p.searches, *p.sections]), library.documents(), must=found["urls"])[:NEW_PASSAGES]
-    unique = {(x["doc"], x["text"]): x for x in [*found["passages"], *new, *_known(a, turns)]}  # the answer's own come last and win
+    own = own_cases.relevant(" ".join([question, p.plain, *p.searches, *p.sections]))
+    unique = {(x["doc"], x["text"]): x for x in [*found["passages"], *new, *own, *_known(a, turns)]}  # the answer's own come last and win
     passages = [x | {"id": f"P{n}"} for n, x in enumerate(unique.values(), 1)]
     progress("write", found=[{"title": t} for t in dict.fromkeys(x["doc"] for x in passages)])
     r = write(a, turns, question, passages)

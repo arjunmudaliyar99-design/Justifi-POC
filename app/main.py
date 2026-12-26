@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import answers, autoimport, chat, engine, issues, lawchanges, library, proof, research, scraper, statutes, updates  # noqa: E402
+from . import answers, autoimport, chat, engine, issues, lawchanges, library, own_cases, proof, research, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -177,6 +177,25 @@ async def add_source(title: str = Form(...), court: str = Form(""), year: str = 
     if len(text.strip()) < 100:
         raise HTTPException(400, "No usable text. Upload a text-based PDF or paste the judgment text.")
     return library.add(title, court, year, citation, text)
+
+
+@app.get("/api/own-cases")
+def own_case_list():
+    return own_cases.listing()
+
+
+@app.post("/api/own-cases")
+def add_own_case(file: UploadFile = File(...)):
+    try:
+        return own_cases.add(file.filename or "", file.file.read(own_cases.MAX_FILE + 1))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+
+
+@app.delete("/api/own-cases/{doc_id}")
+def remove_own_case(doc_id: str):
+    own_cases.remove(doc_id)
+    return {"ok": True}
 
 
 class UrlIn(BaseModel):

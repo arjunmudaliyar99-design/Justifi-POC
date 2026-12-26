@@ -8,6 +8,7 @@ data/proof/
 .claude/
 data/autoimport.json
 data/answers.json
+data/own_cases.json
 data/removed.json
 data/topics.json
 data/lawchanges.json

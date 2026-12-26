@@ -238,6 +238,7 @@ textarea{resize:vertical;line-height:1.5}
   <div class="brand">Justifi <b>Research</b></div>
   <div class="tag">Answers from real judgments</div>
   <button class="nav active" data-view="ask">?&nbsp; Ask a question</button>
+  <button class="nav" data-view="cases">▣&nbsp; Your past cases</button>
   <button class="nav" data-view="library">▤&nbsp; Source library</button>
   <button class="nav" data-view="updates">↻&nbsp; Latest updates</button>
   <button class="nav" data-view="laws">§&nbsp; Law changes</button>
@@ -283,6 +284,21 @@ textarea{resize:vertical;line-height:1.5}
 </section>
 
 <!-- LIBRARY -->
+<section id="v-cases" class="hidden">
+  <h1>Your past cases</h1>
+  <p class="sub">Add files from cases your office has handled. When one fits a new question, the answer can point to it, clearly marked as your own case and never as a judgment.</p>
+  <div class="grid">
+    <div class="card">
+      <h2>Add case files</h2>
+      <label for="ownFiles">PDF or Word (.docx) files, up to 25 MB each. You can choose several.</label>
+      <input id="ownFiles" type="file" accept=".pdf,.docx" multiple style="margin-top:10px">
+      <div id="ownState" role="status"></div>
+      <p class="small"><b>Where your files go:</b> they stay on this computer. They are not sent to Indian Kanoon or Vaquill. When a file fits a question, the parts that fit are sent to Claude, the AI that writes the answer. Everyone who can open this app can see these files.</p>
+    </div>
+    <div class="card"><h2>Files added <span id="ownCount"></span></h2><div id="ownList"></div></div>
+  </div>
+</section>
+
 <section id="v-library" class="hidden">
   <h1>Source library</h1>
   <p class="sub">Judgments the checker trusts. Quotes are matched against these texts, paragraph by paragraph.</p>
@@ -353,9 +369,9 @@ function look(){  // the open answer has its own look
 }
 function go(view){
   $$(".nav").forEach(x=>x.classList.toggle("active",x.dataset.view===view));
-  ["ask","verify","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==view));
+  ["ask","verify","cases","library","updates","laws"].forEach(v=>$("#v-"+v).classList.toggle("hidden",v!==view));
   look();window.scrollTo(0,0);
-  if(view==="library")loadLib(); if(view==="laws")loadLaws(); if(view==="updates")loadUpd();
+  if(view==="library")loadLib(); if(view==="cases")loadCases(); if(view==="laws")loadLaws(); if(view==="updates")loadUpd();
 }
 $$(".nav").forEach(b=>b.onclick=()=>go(b.dataset.view));
 $(".side [data-view=ask]").onclick=()=>{go("ask");if(OPEN&&!busy)newQuestion()};
@@ -604,13 +620,14 @@ async function showProof(k,auto=false){
     if(me!==turn)return;  // another citation was opened meanwhile
     const pg=p&&p.kind==="pdf"?p.pages:null, src=link(p&&p.source_url||c.url);
     const book=pg&&p.shapes, many=pg&&pg.length>1, nums=pg?(many?`pages ${pg[0].page} to ${pg[pg.length-1].page}`:`page ${pg[0].page}`):"";
-    const where=pg?`Court’s own PDF, ${pg[0].of} pages`:p?esc(p.label):"Finding the exact words…";
+    const own=/^own:/.test(c.url||"");
+    const where=own&&p?(pg?`${pg[0].of} pages`:"Text of your file"):pg?`Court’s own PDF, ${pg[0].of} pages`:p?esc(p.label):"Finding the exact words…";
     const spot=pg?`Highlighted on ${nums}${many?"":`, ${pg[0].top<.34?"near the top":pg[0].top<.67?"near the middle":"near the bottom"}`}`:p&&p.passages?`Highlighted in passage ${p.passage} of ${p.passages}`:p&&p.parts?"Highlighted below":"";
     const para=t=>`<p>${esc(t)}</p>`, more='<p class="small">This is a long judgment. Open the website for the rest.</p>';
     const sheet=(n,x,style)=>`<div class="pg" data-n="${n}" style="${style}"><img loading="lazy" src="${x?esc(x.image):`/api/proof/${esc(p.doc)}/${n}`}" alt="Page ${n}${x?" with the cited words highlighted":""}">${x?`<span class="here" style="top:${x.top*100}%"></span>`:""}</div>`;
     const sheets=book?p.shapes.map((h,i)=>sheet(i+1,pg.find(y=>y.page===i+1),`width:${ZOOM*100}%;aspect-ratio:1/${h}`)).join("")
       :pg?pg.map(x=>sheet(x.page,x,"")).join("")
-      :p&&p.hit?`<div class="web"><div class="addr"><span>${esc(base(p.source_url).replace(/^https?:\/\//,""))}</span></div><div class="txt">${p.cut?more:""}${p.before.map(para).join("")}<p>${esc(p.hit[0])}<mark>${esc(p.hit[1])}</mark>${esc(p.hit[2])}</p>${p.after.map(para).join("")}${p.cut?more:""}</div></div>`
+      :p&&p.hit?`<div class="web"><div class="addr"><span>${own?"Your file: "+esc(c.doc):esc(base(p.source_url).replace(/^https?:\/\//,""))}</span></div><div class="txt">${p.cut?more:""}${p.before.map(para).join("")}<p>${esc(p.hit[0])}<mark>${esc(p.hit[1])}</mark>${esc(p.hit[2])}</p>${p.after.map(para).join("")}${p.cut?more:""}</div></div>`
       :p&&p.parts?`<div class="txt">${p.parts.map(x=>x.mark?`<mark>${esc(x.text)}</mark>`:esc(x.text)).join("")}</div>`:p?`<div class="txt">The exact paragraph was not recorded for this point. Please check it in the full judgment.</div>`:"";
     const words=c.quote||(p&&p.parts?p.parts.filter(x=>x.mark).map(x=>x.text).join(" "):"");
     $("#proof").innerHTML=`<header><b>${esc(named(c.doc).name)}</b><span class="small">${esc(about(c))}${about(c)&&where?". ":""}${where}</span>${msg?`<div class="small" role="status">${msg}</div>`:""}<button class="x" aria-label="Close source">×</button></header>
@@ -701,6 +718,24 @@ async function loadAuto(){
 }
 $("#autoNow").onclick=async()=>{$("#autoNow").disabled=true;await api("/api/autoimport",{method:"POST"});setTimeout(loadAuto,500)};
 async function loadLib(){await refreshList();loadAuto()}
+/* ---------- Your past cases ---------- */
+async function loadCases(){
+  const l=await api("/api/own-cases");
+  $("#ownCount").textContent=l.length?`(${l.length})`:"";
+  $("#ownList").innerHTML=l.length?`<table><tbody>${l.map(d=>`<tr><td><b style="overflow-wrap:anywhere">${esc(d.title)}</b><div class="small">${d.kind==="pdf"?"PDF":"Word"}${d.note?". "+esc(d.note):""}</div></td><td style="text-align:right"><button class="btn ghost" data-own="${esc(d.id)}" aria-label="Remove ${esc(d.title)}">Remove</button></td></tr>`).join("")}</tbody></table>`:`<p class="small">No files yet.</p>`;
+  $$("[data-own]").forEach(b=>b.onclick=async()=>{if(confirm("Remove this case file? New answers will no longer use it. Answers already saved keep the parts they quoted.")){await api("/api/own-cases/"+b.dataset.own,{method:"DELETE"});loadCases()}});
+}
+$("#ownFiles").onchange=async e=>{
+  const box=e.target,files=[...box.files],out=[];box.disabled=true;
+  const draw=now=>$("#ownState").innerHTML=(now?`<p><span class="spin" style="border-color:var(--navy);border-top-color:transparent"></span>${esc(now)}</p>`:"")+(out.length?`<ul>${out.join("")}</ul>`:"");
+  for(const [i,f] of files.entries()){
+    draw(`Reading ${i+1} of ${files.length}: ${f.name}`);
+    try{const fd=new FormData();fd.append("file",f);const d=await api("/api/own-cases",{method:"POST",body:fd});out.push(`<li><b>${esc(f.name)}</b>: added.${d.note?" "+esc(d.note):""}</li>`)}
+    catch(x){out.push(`<li><b>${esc(f.name)}</b>: <span class="confirm" style="margin:0">not added. ${esc(x.message)}</span></li>`)}
+  }
+  draw("");box.value="";box.disabled=false;loadCases();
+};
+
 let LIB=[];
 async function refreshList(){
   LIB=(await api("/api/library")).reverse();drawLib();
