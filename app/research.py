@@ -19,7 +19,7 @@ from rapidfuzz import fuzz
 from pydantic import BaseModel, ValidationError
 from pydantic_core import from_json
 
-from . import answers, backup, lawchanges, library, own_cases, proof, sources, statutes
+from . import answers, backup, courts, lawchanges, library, own_cases, proof, sources, statutes
 
 log = logging.getLogger(__name__)
 MODEL = os.getenv("JUSTIFI_ANSWER_MODEL") or os.getenv("JUSTIFI_MODEL", "claude-haiku-5-5")
@@ -390,6 +390,29 @@ def draft_answer(question: str, progress=lambda stage, **info: None) -> dict:
                                         "judgments_read": len({p["doc"] for p in passages})}
 
 
+def looked(result: dict, passages: list[dict], found: dict) -> list[dict]:
+    """For each place that was searched: how many documents were read for this answer, and how many it cites."""
+    base = lambda u: u.split("#")[0]  # noqa: E731
+
+    def place(url):
+        if own_cases.is_own(url):
+            return "Your past cases"
+        if url.startswith("vaquill:"):
+            return "Vaquill"
+        if courts.is_court(url):
+            return "Court websites"
+        return "Indian Kanoon" if base(url) in found["urls"] else "Source library"
+
+    cited = {base(x["url"]) or x["doc"] for x in result["authorities"]} | {
+        base(s["url"]) or s["doc"] for k in ("law", "application", "risks") for x in result[k] for s in x["sources"]}
+    read = {}
+    for x in passages:
+        read.setdefault(place(x["url"]), set()).add(base(x["url"]) or x["doc"])
+    notes = " ".join(found["notes"])
+    return [{"place": p, "read": len(read.get(p, ())), "cited": len(read.get(p, set()) & cited), "problem": f"{p} " in notes}
+            for p in ("Indian Kanoon", "Vaquill", "Court websites", "Source library", "Your past cases")]
+
+
 def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
     progress("search")
     p = sources.plan(question)
@@ -405,6 +428,8 @@ def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
         docs = library.documents()
         passages = retrieve(query, docs, must=found["urls"])
     passages += [x | {"id": f"P{len(passages) + n}"} for n, x in enumerate(described(missing, query, docs, passages) + found["passages"], 1)]
+    docs = library.documents()  # the court check may have added some meanwhile
+    passages += [x | {"id": f"P{len(passages) + n}"} for n, x in enumerate(courts.relevant(query, docs, passages), 1)]
     own = own_cases.relevant(query)  # added last: nothing above this line, which searches outside services, may see them
     passages += [x | {"id": f"P{len(passages) + n}"} for n, x in enumerate(own, 1)]
     if not passages:
@@ -419,6 +444,7 @@ def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
             log.exception("Could not list the authorities")
     result = assemble(draft, passages)
     result["gaps"] += found["notes"]
+    result["looked"] = looked(result, passages, found)
     return result | {"question": question, "model": MODEL, "judgments_read": len({x["doc"] for x in passages if not own_cases.is_own(x["url"])}),
                      "used_own": bool(own), "law_changes": [], "further_reading": []}
 

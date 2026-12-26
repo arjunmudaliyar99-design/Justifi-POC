@@ -3,7 +3,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
-from app import courts, library, main, proof
+from app import courts, library, main, proof, research
 from tests.test_proof import pdf
 
 SC = "https://www.sci.gov.in/sci-get-pdf/?diary_no={}&order_date=2026-12-18&type=j&from=latest_judgements_order"
@@ -49,7 +49,7 @@ def test_new_judgments_are_saved_once(web):
     assert len(library.documents()) == 3 and len(courts.status()["added"]) == 3 and courts.status()["last_run"]
     before = len(web[1])
     courts.run()
-    assert len(library.documents()) == 3 and courts.status()["added"] == [] and len(web[1]) == before + 2  # only the two lists
+    assert len(library.documents()) == 3 and courts.status()["added"] == [] and len(web[1]) == before + 3  # only the lists
 
 
 def test_removed_copied_and_blocked_judgments_are_left_out(web, monkeypatch):
@@ -112,3 +112,36 @@ def test_proof_opens_the_supreme_court_file(web, monkeypatch, tmp_path):
     library.add("A vs B on 18 December, 2026", "Supreme Court of India", "2026", "", line, url=SC.format(11))
     r = proof.make(SC.format(11), text=line)
     assert r["kind"] == "pdf" and r["source_url"] == SC.format(11)
+
+
+LAND = """<table><tbody><tr><td>1</td><td>07-09-2026</td><td>SANOFI LTD. vs CENTRAL BUREAU<br/>Crl.A. No. 4/2026</td><td>Subject</td><td>
+<a href="https://www.sci.gov.in/view-pdf/?diary_no=44&type=j&order_date=2026-09-07&from=latest_judgements_order">View Judgment</a></td></tr></tbody></table>"""
+
+
+def test_landmark_judgments_are_read_too(web):
+    web[0][courts.LANDMARK] = LAND
+    assert courts.supreme()[-1]["title"] == "Sanofi Ltd. vs Central Bureau on 7 September, 2026" and len(courts.supreme()) == 3
+
+
+def test_check_is_due_every_hour(web):
+    assert courts.due()
+    courts.run()
+    assert not courts.due() and courts.due(courts.timedelta(0))
+
+
+def test_a_fitting_court_judgment_reaches_the_answer_and_an_unrelated_one_does_not(web):
+    text = "The landlord must refund the security deposit with interest once the tenant hands over the keys of the flat."
+    library.add("A vs B", "Supreme Court of India", "2026", "", text, url=SC.format(11))
+    q = "Must a landlord refund the security deposit with interest after the tenant hands over the keys?"
+    [p] = courts.relevant(q, library.documents(), [])
+    assert p["url"] == SC.format(11) and courts.relevant(q, library.documents(), [p]) == []
+    assert courts.relevant("Can a wife claim maintenance under section 125?", library.documents(), []) == []
+
+
+def test_the_answer_says_where_we_looked():
+    ps = [{"doc": d, "url": u} for d, u in (("a", "https://indiankanoon.org/doc/1/#p_1"), ("b", "https://indiankanoon.org/doc/2/"), ("c", "vaquill:9"),
+                                            ("d", DHC_FILE), ("e", "own:x#c0"), ("a", "https://indiankanoon.org/doc/1/#p_2"))]
+    r = {"authorities": [ps[0]], "law": [{"sources": [ps[4]]}], "application": [], "risks": []}
+    got = research.looked(r, ps, {"urls": ["https://indiankanoon.org/doc/1/"], "notes": ["Vaquill could not be searched completely for this answer."]})
+    assert [(x["place"], x["read"], x["cited"], x["problem"]) for x in got] == [
+        ("Indian Kanoon", 1, 1, False), ("Vaquill", 1, 0, True), ("Court websites", 1, 0, False), ("Source library", 1, 0, False), ("Your past cases", 1, 1, False)]

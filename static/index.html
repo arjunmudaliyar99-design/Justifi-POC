@@ -315,7 +315,7 @@ textarea{resize:vertical;line-height:1.5}
         <h2>New from the court websites</h2>
         <p id="courtState" role="status">Loading…</p>
         <div class="row"><button class="btn" id="courtNow">Check the courts now</button></div>
-        <p class="small">Reads the newest judgments that the Supreme Court and the Delhi High Court publish on their own websites, once a day or when you click. Other courts are not covered yet.</p>
+        <p class="small">Reads the newest judgments that the Supreme Court and the Delhi High Court publish on their own websites, every hour, when you ask a question, or when you click. Other courts are not covered yet.</p>
       </div>
       <details><summary>Add a judgment yourself (link, PDF or text)</summary>
       <div class="card">
@@ -518,7 +518,7 @@ function showAnswer(a){
   ].filter(p=>p[2]);
   if(refs.length)parts.push(["Sources","Sources",`<ol>${refs.map(r=>{
     const q=a.authorities.find(x=>x.quote&&base(x.url)===base(r.url)&&x.doc===r.doc),k=add(q||r,q?q.quote:"");
-    return `<li>${btn(k,"name",esc(named(r.doc).name))} <span class="small">${esc([r.court,named(r.doc).date,via(r.url)?"from Vaquill":""].filter(Boolean).join(", "))}</span></li>`}).join("")}</ol>`+sec("Further reading",a.further_reading,l=>links(l,x=>esc(x.title)))]);
+    return `<li>${btn(k,"name",esc(named(r.doc).name))} <span class="small">${esc([r.court,named(r.doc).date,via(r.url)?"from Vaquill":""].filter(Boolean).join(", "))}</span></li>`}).join("")}</ol>`+(a.looked?`<h3>Where we looked</h3><table class="looked"><thead><tr><th>Place</th><th>Read</th><th>Cited</th></tr></thead><tbody>${a.looked.map(l=>`<tr><td>${esc(l.place)}${l.problem?` <span class="small">Not fully searched this time</span>`:!l.read?` <span class="small">Nothing there fits this question</span>`:""}</td><td>${l.read}</td><td>${l.cited}</td></tr>`).join("")}</tbody></table>`:"")+sec("Further reading",a.further_reading,l=>links(l,x=>esc(x.title)))]);
 
   // Follow-ups name the case instead of a number, because the numbers belong to the answer above
   const drawTurn=t=>`<div class="turn"><p class="asked">${esc(t.question)}</p><div class="reply"><p class="said">${esc(t.answer)}</p>

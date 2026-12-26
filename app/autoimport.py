@@ -155,8 +155,9 @@ def import_cited(name: str, citation: str) -> dict | None:
 def start_background() -> None:
     def loop():
         while True:
-            if due():
+            if courts.due():
                 courts.run()
+            if due():
                 run_once()
             time.sleep(60)
     if enabled():

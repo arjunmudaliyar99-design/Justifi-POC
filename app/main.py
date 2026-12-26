@@ -1,4 +1,5 @@
 import threading
+from datetime import timedelta
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -63,6 +64,8 @@ def research_start(body: QuestionIn):
         raise HTTPException(400, "Write the question in a full sentence, with the key facts.")
     if len(q) > 6000:
         raise HTTPException(400, "Please shorten the question to under 6,000 characters.")
+    if autoimport.enabled() and courts.due(timedelta(minutes=10)):  # alongside the question; it does not wait for this
+        threading.Thread(target=courts.run, daemon=True).start()
     return {"id": research.start(q)}
 
 
