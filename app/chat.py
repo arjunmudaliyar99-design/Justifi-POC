@@ -129,7 +129,7 @@ def reply(answer_id: str, question: str, progress=lambda stage, **info: None) ->
     done = research.assemble(research.Draft(short_answer=r.answer, plain_summary=[], law=r.points, authorities=[], application=[], risks=[],
                                             next_steps=[], gaps=r.check), passages)
     turn = {"question": question, "answer": done["short_answer"], "points": done["law"], "check": done["gaps"] + found["notes"],
-            "warnings": done["warnings"], "used_own": bool(own)}
+            "warnings": done["warnings"], "used_own": any(own_cases.is_own(x["url"]) for x in passages) or any(x.get("used_own") for x in [a, *turns])}
     return answers.add_turn(answer_id, turn)
 
 
