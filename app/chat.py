@@ -73,7 +73,8 @@ def earlier(a: dict, turns: list[dict]) -> str:
 
 def context_for_search(a: dict, turns: list[dict]) -> str:
     """What the search planner may see. Its searches go to outside services, so nothing written from the firm's own files is included."""
-    if any(own_cases.is_own(p["url"]) for p in _known(a, turns)):
+    # `used_own` is set when the writer was given such a file, because it may draw on one without citing it
+    if any(x.get("used_own") for x in [a, *turns]) or any(own_cases.is_own(p["url"]) for p in _known(a, turns)):
         return "\n".join(["Question: " + a["question"], *("Follow-up: " + t["question"] for t in turns[-LAST_TURNS:])])
     return earlier(a, turns)
 
@@ -128,7 +129,7 @@ def reply(answer_id: str, question: str, progress=lambda stage, **info: None) ->
     done = research.assemble(research.Draft(short_answer=r.answer, plain_summary=[], law=r.points, authorities=[], application=[], risks=[],
                                             next_steps=[], gaps=r.check), passages)
     turn = {"question": question, "answer": done["short_answer"], "points": done["law"], "check": done["gaps"] + found["notes"],
-            "warnings": done["warnings"]}
+            "warnings": done["warnings"], "used_own": bool(own)}
     return answers.add_turn(answer_id, turn)
 
 

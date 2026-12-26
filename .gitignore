@@ -9,6 +9,7 @@ data/proof/
 data/autoimport.json
 data/answers.json
 data/own_cases.json
+data/courts.json
 data/removed.json
 data/topics.json
 data/lawchanges.json

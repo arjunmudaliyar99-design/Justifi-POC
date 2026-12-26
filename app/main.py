@@ -13,7 +13,7 @@ from fastapi.responses import FileResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel  # noqa: E402
 
-from . import answers, autoimport, chat, engine, issues, lawchanges, library, own_cases, proof, research, scraper, statutes, updates  # noqa: E402
+from . import answers, autoimport, chat, courts, engine, issues, lawchanges, library, own_cases, proof, research, scraper, statutes, updates  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -244,6 +244,17 @@ def autoimport_status():
 @app.post("/api/autoimport")
 def autoimport_now():
     threading.Thread(target=autoimport.run_once, daemon=True).start()
+    return {"ok": True}
+
+
+@app.get("/api/courts")
+def courts_status():
+    return courts.status()
+
+
+@app.post("/api/courts")
+def courts_now():
+    threading.Thread(target=courts.run, daemon=True).start()
     return {"ok": True}
 
 

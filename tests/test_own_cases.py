@@ -157,3 +157,49 @@ def test_proof_shows_the_word_file_text_and_the_pdf_page():
     own_cases.remove(f["id"])
     assert proof.pdf_file(r["doc"]) is None and proof.image(r["pages"][0]["image"].split("/")[-1]) is None
     assert proof.make(f"own:{f['id']}#c1", text=text)["kind"] == "none"
+
+
+def test_an_uncited_own_case_still_keeps_the_answer_away_from_the_search_step(monkeypatch):
+    a = {"question": "Deposit?", "short_answer": "Zorawar won.", "law": [], "authorities": [], "risks": [], "next_steps": [], "gaps": [], "application": []}
+    assert "Zorawar" not in chat.context_for_search(a | {"used_own": True}, [])
+    turn = {"question": "More?", "answer": "Zorawar won.", "points": [], "used_own": True}
+    assert "Zorawar" not in chat.context_for_search(a | {"short_answer": "Yes."}, [turn])
+    assert "Zorawar" not in chat.context_for_search(a | {"short_answer": "Yes."}, [turn] + [turn | {"used_own": False, "answer": "ok"}] * 9)
+
+
+def test_too_much_text_is_refused(monkeypatch):
+    monkeypatch.setattr(own_cases, "MAX_TEXT", 100)
+    assert "too much text" in refused("a.docx", docx(FACT, FACT))
+    assert "too much text" in refused("a.pdf", pdf([FACT[:60], FACT[60:]], [FACT[:60]]))
+
+
+def test_a_table_inside_a_table_is_read_once():
+    cell = "<w:tc><w:p><w:r><w:t>INNERMOST</w:t></w:r></w:p></w:tc>"
+    for _ in range(6):
+        cell = f"<w:tc><w:tbl><w:tr>{cell}</w:tr></w:tbl><w:p/></w:tc>"
+    own_cases.add("a.docx", docx(FACT, body=f"<w:tbl><w:tr>{cell}</w:tr></w:tbl>"))
+    assert " ".join(p["text"] for p in own_cases.documents()[0]["paragraphs"]).count("INNERMOST") == 1
+
+
+def test_a_failed_removal_can_be_repeated_and_leaves_nothing(monkeypatch):
+    f = own_cases.add("p.pdf", pdf([FACT[:60], FACT[60:]]))
+    text = own_cases.documents()[0]["paragraphs"][0]["text"]
+    assert proof.make(f"own:{f['id']}#c0", text=text)["kind"] == "pdf"
+    (proof.DIR / "broken.json").write_text("{", encoding="utf-8")
+    real = own_cases._delete
+    monkeypatch.setattr(own_cases, "_delete", lambda p: (_ for _ in ()).throw(PermissionError()))
+    with pytest.raises(PermissionError):
+        own_cases.remove(f["id"])
+    assert own_cases.documents()
+    monkeypatch.setattr(own_cases, "_delete", real)
+    own_cases.remove(f["id"])
+    assert own_cases.documents() == [] and [x.name for x in proof.DIR.iterdir()] == ["broken.json"]
+
+
+def test_a_proof_made_while_the_file_is_removed_is_not_kept(monkeypatch):
+    f = own_cases.add("p.pdf", pdf([FACT[:60], FACT[60:]]))
+    text = own_cases.documents()[0]["paragraphs"][0]["text"]
+    real = proof._draw
+    monkeypatch.setattr(proof, "_draw", lambda *a: (real(*a), own_cases.remove(f["id"]))[0])
+    assert proof.make(f"own:{f['id']}#c0", text=text)["kind"] == "none"
+    assert list(proof.DIR.iterdir()) == []

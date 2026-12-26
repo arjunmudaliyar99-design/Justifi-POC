@@ -17,7 +17,7 @@ from pathlib import Path
 import anthropic
 import httpx
 
-from . import feeds, issues, lawchanges, library, research, scraper, store, updates
+from . import courts, feeds, issues, lawchanges, library, research, scraper, store, updates
 
 STATE = Path(__file__).resolve().parent.parent / "data" / "autoimport.json"
 MAX_PER_ISSUE = 3       # per run; the rest follow on later runs
@@ -156,6 +156,7 @@ def start_background() -> None:
     def loop():
         while True:
             if due():
+                courts.run()
                 run_once()
             time.sleep(60)
     if enabled():

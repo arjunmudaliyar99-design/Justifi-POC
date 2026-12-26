@@ -311,6 +311,12 @@ textarea{resize:vertical;line-height:1.5}
         <p class="small">Finds new judgments for the topics you follow once a day while the app is running. Cases cited in an answer you verify are looked up too, and imported only when the parties and year match exactly.</p>
         <div id="autoErr"></div>
       </div>
+      <div class="card" style="margin-bottom:22px">
+        <h2>New from the court websites</h2>
+        <p id="courtState" role="status">Loading…</p>
+        <div class="row"><button class="btn" id="courtNow">Check the courts now</button></div>
+        <p class="small">Reads the newest judgments that the Supreme Court and the Delhi High Court publish on their own websites, once a day or when you click. Other courts are not covered yet.</p>
+      </div>
       <details><summary>Add a judgment yourself (link, PDF or text)</summary>
       <div class="card">
         <h2>Import from a link</h2>
@@ -717,7 +723,20 @@ async function loadAuto(){
   if(s.running)autoTimer=setTimeout(loadAuto,5000);
 }
 $("#autoNow").onclick=async()=>{$("#autoNow").disabled=true;await api("/api/autoimport",{method:"POST"});setTimeout(loadAuto,500)};
-async function loadLib(){await refreshList();loadAuto()}
+let courtTimer=0,courtBusy=false;
+async function loadCourts(){
+  clearTimeout(courtTimer);
+  const s=await api("/api/courts");
+  $("#courtNow").disabled=s.running;
+  $("#courtState").innerHTML=s.running?'<span class="spin" style="border-color:var(--navy);border-top-color:transparent"></span>Reading the court websites. This takes about a minute.'
+    :!s.last_run?"Not checked yet."
+    :`Last checked ${esc(new Date(s.last_run).toLocaleString([],{dateStyle:"medium",timeStyle:"short"}))}. ${s.added.length?`${s.added.length} new judgment${s.added.length>1?"s":""} added:`:"No new judgments added."}${s.added.length?`<ul>${s.added.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}${s.errors.map(e=>`<br>${esc(e)}`).join("")}`;
+  if(courtBusy&&!s.running)refreshList();
+  courtBusy=s.running;
+  if(s.running)courtTimer=setTimeout(loadCourts,3000);
+}
+$("#courtNow").onclick=async()=>{$("#courtNow").disabled=true;await api("/api/courts",{method:"POST"});courtBusy=true;setTimeout(loadCourts,400)};
+async function loadLib(){await refreshList();loadAuto();loadCourts()}
 /* ---------- Your past cases ---------- */
 async function loadCases(){
   const l=await api("/api/own-cases");

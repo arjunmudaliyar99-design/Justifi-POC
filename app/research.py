@@ -420,7 +420,7 @@ def full_answer(question: str, progress=lambda stage, **info: None) -> dict:
     result = assemble(draft, passages)
     result["gaps"] += found["notes"]
     return result | {"question": question, "model": MODEL, "judgments_read": len({x["doc"] for x in passages if not own_cases.is_own(x["url"])}),
-                     "law_changes": [], "further_reading": []}
+                     "used_own": bool(own), "law_changes": [], "further_reading": []}
 
 
 def passages_only(question: str) -> list[dict]:

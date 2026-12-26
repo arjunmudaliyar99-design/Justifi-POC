@@ -6,6 +6,7 @@ import hashlib
 import io
 import json
 import re
+import time
 import unicodedata
 import uuid
 import zipfile
@@ -18,6 +19,7 @@ DATA = Path(__file__).resolve().parent.parent / "data" / "own_cases.json"
 LABEL = "Your own past case"
 MAX_FILE = 25_000_000
 MAX_XML = 30_000_000
+MAX_TEXT = 5_000_000  # letters; about 2,000 full pages
 MAX_PAGES = 1500
 MIN_TEXT = 60  # letters; less than this is not a case file we can use
 USED = 4  # passages given to one answer
@@ -34,6 +36,20 @@ def _title(name: str) -> str:
     stem = re.split(r"[\\/]", name)[-1].rsplit(".", 1)[0]
     clean = "".join(" " if unicodedata.category(c)[0] == "C" else c for c in stem)
     return " ".join(clean.split())[:120] or "Case file"
+
+
+def _limit(size: int) -> None:
+    if size > MAX_TEXT:
+        raise ValueError("That file holds too much text. Split it into smaller files.")
+
+
+def _cells(row):
+    """The row's own cells. A table inside a cell is read as part of that cell, once."""
+    for e in row:
+        if e.tag == W + "tc":
+            yield e
+        else:
+            yield from _cells(e)
 
 
 def _line(node) -> str:
@@ -68,10 +84,11 @@ def _word_lines(raw: bytes) -> list[str]:
                 if e.tag == W + "p":
                     lines.append(_line(e))
                 elif e.tag == W + "tr":
-                    lines.append(" | ".join(t for c in e.iter(W + "tc") if (t := _line(c))))
+                    lines.append(" | ".join(t for c in _cells(e) if (t := _line(c))))
                 else:
                     blocks(e)
         blocks(body if body is not None else [])
+        _limit(sum(map(len, lines)))
         return lines
     except (zipfile.BadZipFile, KeyError, ElementTree.ParseError, RuntimeError, NotImplementedError, EOFError, OSError, RecursionError) as e:
         raise ValueError("That Word file is damaged and could not be read.") from e
@@ -85,9 +102,11 @@ def _pdf_pages(raw: bytes) -> list[str]:
     def read(doc):
         if len(doc) > MAX_PAGES:
             raise ValueError(f"That PDF has more than {MAX_PAGES} pages. Split it into smaller files.")
-        out = []
+        out, size = [], 0
         for i in range(len(doc)):
             page = doc[i].get_textpage()
+            size += page.count_chars()
+            _limit(size)
             out.append(page.get_text_range())
             page.close()
         return out
@@ -166,21 +185,33 @@ def listing() -> list[dict]:
     return [_summary(d) for d in reversed(documents())]
 
 
+def _delete(f: Path) -> None:
+    for left in range(20, -1, -1):
+        try:
+            return f.unlink(missing_ok=True)
+        except PermissionError:  # Windows: another program has the file open for a moment
+            if not left:
+                raise
+            time.sleep(0.05)
+
+
 def remove(doc_id: str) -> None:
-    """Delete the case with its PDF and the page pictures made from it."""
+    """Delete the case with its PDF and the page pictures made from it. The entry goes last, so a failed removal can be repeated."""
     from . import proof
     with store.lock:
-        docs = documents()
-        if not any(d["id"] == doc_id for d in docs):
-            return
-        store.write(DATA, [d for d in docs if d["id"] != doc_id])
         for f in proof.DIR.glob("*.json"):
-            made = json.loads(f.read_text(encoding="utf-8"))
+            try:
+                made = json.loads(f.read_text(encoding="utf-8"))
+            except ValueError:  # not one of ours, or half-written
+                continue
             if made.get("own") == doc_id:
                 for p in made["pages"]:
-                    (proof.DIR / (p["image"].rsplit("/", 1)[-1] + ".png")).unlink(missing_ok=True)
-                f.unlink(missing_ok=True)
-        proof._pdf_file("own:" + doc_id).unlink(missing_ok=True)
+                    _delete(proof.DIR / (p["image"].rsplit("/", 1)[-1] + ".png"))
+                _delete(f)
+        _delete(proof._pdf_file("own:" + doc_id))
+        docs = documents()
+        if any(d["id"] == doc_id for d in docs):
+            store.write(DATA, [d for d in docs if d["id"] != doc_id])
 
 
 def relevant(query: str) -> list[dict]:

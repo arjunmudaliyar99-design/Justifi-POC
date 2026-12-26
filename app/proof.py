@@ -127,7 +127,7 @@ def _court_pdf(url: str) -> bytes | None:
         f = _pdf_file(url)
         return f.read_bytes() or None if f.exists() else None
     ik = re.match(r"https://indiankanoon\.org/doc/(\d+)/", url)
-    if not ik and not url.lower().split("?")[0].endswith(".pdf"):
+    if not ik and not url.lower().split("?")[0].endswith((".pdf", "/sci-get-pdf/")):
         return None
     f = _pdf_file(url)
     with _fetching[url]:
@@ -241,6 +241,9 @@ def make(url: str, quote: str = "", para: str = "", text: str = "", wait: bool =
                 pages.append({"page": h["page"], "of": h["of"], "image": f"/api/proof/{name}", "top": top})
             out = {"kind": "pdf", "label": own_cases.LABEL if own else "Court copy", "pages": pages} | ({"own": doc["id"]} if own else {})
             _keep(saved, json.dumps(out).encode())
+            if own and not any(d["id"] == doc["id"] for d in own_cases.documents()):  # removed while the picture was being made
+                own_cases.remove(doc["id"])
+                return _none("")
             return out | {"source_url": url} | _book(_pdf_file(base))
     except (httpx.HTTPError, ValueError, OSError, pdfium.PdfiumError) as e:
         log.warning("No court copy for %s: %s", base, type(e).__name__)
